@@ -197,4 +197,23 @@
 
   load();
   requestUpdateCheck(false);
+
+  // Adapt popup header and quick links when the active tab is KAI / NAU
+  if (api?.tabs?.query) {
+    const adaptForTab = (tabs) => {
+      const url = tabs?.[0]?.url || '';
+      const m = url.match(/^(https:\/\/cabinet\.(kai|nau)\.edu\.ua)\//i);
+      if (!m) return;
+      const origin = m[1];
+      const h1 = document.querySelector('.pop-header h1');
+      if (h1) h1.textContent = 'Київський авіаційний інститут';
+      document.querySelectorAll('.pop-link[href]').forEach((a) => {
+        a.href = a.href.replace(/^https:\/\/cabinet\.ztu\.edu\.ua/i, origin);
+      });
+    };
+    try {
+      const p = api.tabs.query({ active: true, currentWindow: true }, adaptForTab);
+      if (p && typeof p.then === 'function') p.then(adaptForTab).catch(() => {});
+    } catch {}
+  }
 })();
