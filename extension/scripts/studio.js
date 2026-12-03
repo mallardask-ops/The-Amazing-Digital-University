@@ -1,15 +1,33 @@
 (() => {
   const COLOR_FIELDS = [
-    { key: 'canvas', label: 'Фон сторінки' },
-    { key: 'surface', label: 'Картки та панелі' },
-    { key: 'sidebarBg', label: 'Бокова панель' },
-    { key: 'accent', label: 'Основний акцент' },
-    { key: 'secondary', label: 'Додатковий акцент' },
-    { key: 'ink', label: 'Основний текст' },
-    { key: 'inkSecondary', label: 'Вторинний текст' },
-    { key: 'border', label: 'Рамки та лінії' },
-    { key: 'success', label: 'Колір успіху / оцінок' },
-    { key: 'danger', label: 'Колір помилок / боргів' }
+    { key: 'canvas', label: 'Фон сторінки', group: 'base' },
+    { key: 'surface', label: 'Картки та панелі', group: 'base' },
+    { key: 'sidebarBg', label: 'Бокова панель', group: 'base' },
+    { key: 'accent', label: 'Основний акцент', group: 'base' },
+    { key: 'secondary', label: 'Додатковий акцент', group: 'base' },
+    { key: 'ink', label: 'Основний текст', group: 'text' },
+    { key: 'inkSecondary', label: 'Вторинний текст', group: 'text' },
+    { key: 'border', label: 'Рамки та лінії', group: 'text' },
+    { key: 'success', label: 'Успіх / Оцінки', group: 'text' },
+    { key: 'danger', label: 'Помилки / Борги', group: 'text' },
+    { key: 'badgeSelective', label: 'Бейдж «Вибіркова»', group: 'badges' },
+    { key: 'badgeFlow', label: 'Бейдж «Потік»', group: 'badges' },
+    { key: 'badgeLecture', label: 'Бейдж «Лекц.»', group: 'badges' },
+    { key: 'badgeLab', label: 'Бейдж «Лаб.»', group: 'badges' },
+    { key: 'badgePractice', label: 'Бейдж «Прак.»', group: 'badges' }
+  ];
+
+  const QUICK_ACCENTS = [
+    { hex: '#00E5FF', sec: '#FF2A85', name: 'Кібер Ціан' },
+    { hex: '#FF7EB3', sec: '#C084FC', name: 'Сакура' },
+    { hex: '#39C5BB', sec: '#FF5CA8', name: 'Міку' },
+    { hex: '#CBA6F7', sec: '#FAB387', name: 'Лаванда' },
+    { hex: '#84FF3A', sec: '#FF7A00', name: 'EVA-01' },
+    { hex: '#EF4444', sec: '#F59E0B', name: 'Акацукі' },
+    { hex: '#7DD3FC', sec: '#FB7185', name: 'Сутінки' },
+    { hex: '#34D399', sec: '#FBBF24', name: 'Смарагд' },
+    { hex: '#7FA7FF', sec: '#F59445', name: 'Політехніка' },
+    { hex: '#F472B6', sec: '#38BDF8', name: 'Неон-Пінк' }
   ];
 
   const FX_OPTIONS = [
@@ -419,197 +437,236 @@
       </div>
 
       <div class="ztu-studio__tabs" role="tablist">
-        <button type="button" class="ztu-studio__tab" role="tab" data-tab="presets" aria-selected="true">Пресети</button>
+        <button type="button" class="ztu-studio__tab" role="tab" data-tab="presets" aria-selected="true">Теми</button>
         <button type="button" class="ztu-studio__tab" role="tab" data-tab="colors" aria-selected="false">Кольори</button>
-        <button type="button" class="ztu-studio__tab" role="tab" data-tab="fx" aria-selected="false">Ефекти і фон</button>
+        <button type="button" class="ztu-studio__tab" role="tab" data-tab="fx" aria-selected="false">Фон і FX</button>
+        <button type="button" class="ztu-studio__tab" role="tab" data-tab="style" aria-selected="false">Стиль</button>
       </div>
 
       <div class="ztu-studio__body">
         <div class="ztu-studio__toast" id="ztu-studio-toast" hidden></div>
 
-        <!-- TAB 1: PRESETS -->
+        <!-- TAB 1: PRESETS WITH SEARCH & CATEGORY FILTERS -->
         <section class="ztu-studio__panel" data-panel="presets">
-          <div class="ztu-studio__section-title"><span>Аніме-теми</span></div>
-          <div class="ztu-preset-grid" id="ztu-presets-anime"></div>
-
-          <div class="ztu-studio__section-title" style="margin-top:16px"><span>Класичні теми</span></div>
-          <div class="ztu-preset-grid" id="ztu-presets-classic"></div>
-
-          <div class="ztu-studio__section-title" style="margin-top:16px"><span>Мої збережені теми</span></div>
+          <input type="search" class="ztu-studio__input" id="ztu-preset-search" placeholder="Пошук теми (напр. Сакура, Міку, OLED)...">
+          <div class="ztu-studio__filter-row" id="ztu-preset-filters">
+            <button type="button" class="ztu-studio__chip" data-pfilter="all" aria-pressed="true">Усі</button>
+            <button type="button" class="ztu-studio__chip" data-pfilter="anime" aria-pressed="false">Аніме</button>
+            <button type="button" class="ztu-studio__chip" data-pfilter="classic" aria-pressed="false">Класика</button>
+            <button type="button" class="ztu-studio__chip" data-pfilter="dark" aria-pressed="false">Темні</button>
+            <button type="button" class="ztu-studio__chip" data-pfilter="light" aria-pressed="false">Світлі</button>
+            <button type="button" class="ztu-studio__chip" data-pfilter="saved" aria-pressed="false">Мої</button>
+          </div>
+          <div class="ztu-preset-grid" id="ztu-presets-grid"></div>
+          <div class="ztu-studio__section-title" id="ztu-saved-heading" style="margin-top:14px"><span>Мої збережені теми</span></div>
           <div class="ztu-color-list" id="ztu-presets-saved"></div>
         </section>
 
-        <!-- TAB 2: UNIVERSAL COLOR CUSTOMIZER -->
+        <!-- TAB 2: CATEGORIZED COLOR CUSTOMIZER -->
         <section class="ztu-studio__panel" data-panel="colors" hidden>
           <div class="ztu-studio__section-title">
-            <span>Палітра інтерфейсу</span>
+            <span>Швидкий акцент (1 клік)</span>
             <span class="ztu-contrast-badge is-good" id="ztu-contrast-badge">Контраст: —</span>
           </div>
+          <div class="ztu-accent-swatches" id="ztu-quick-accents"></div>
 
-          <div class="ztu-studio__btn-row" style="margin-bottom:10px">
+          <div class="ztu-studio__btn-row" style="margin:10px 0">
             <button type="button" class="ztu-studio__btn" id="ztu-rand-dark">Випадкова темна</button>
             <button type="button" class="ztu-studio__btn" id="ztu-rand-light">Випадкова світла</button>
           </div>
 
-          <div class="ztu-color-list" id="ztu-color-fields"></div>
+          <details class="ztu-acc" open>
+            <summary class="ztu-acc__sum">Основна палітра</summary>
+            <div class="ztu-acc__body">
+              <div class="ztu-color-list" id="ztu-colors-base"></div>
+            </div>
+          </details>
 
-          <div class="ztu-studio__field" style="margin-top:14px">
+          <details class="ztu-acc" open>
+            <summary class="ztu-acc__sum">Бейджі розкладу (Червоний / Синій / Лаби)</summary>
+            <div class="ztu-acc__body">
+              <div class="ztu-color-list" id="ztu-colors-badges"></div>
+            </div>
+          </details>
+
+          <details class="ztu-acc">
+            <summary class="ztu-acc__sum">Текст, рамки та статуси</summary>
+            <div class="ztu-acc__body">
+              <div class="ztu-color-list" id="ztu-colors-text"></div>
+            </div>
+          </details>
+
+          <div class="ztu-studio__field" style="margin-top:12px">
             <div class="ztu-studio__field-head"><span>Зберегти власний пресет</span></div>
             <div class="ztu-studio__btn-row">
-              <input type="text" class="ztu-studio__input" id="ztu-save-name" placeholder="Назва теми (напр. Моя Аніме)" maxlength="36" style="flex:1 1 180px">
+              <input type="text" class="ztu-studio__input" id="ztu-save-name" placeholder="Назва теми (напр. Моя Аніме)" maxlength="36" style="flex:1 1 170px">
               <button type="button" class="ztu-studio__btn ztu-studio__btn--primary" id="ztu-save-preset-btn" style="flex:0 0 auto">Зберегти</button>
             </div>
           </div>
 
-          <div class="ztu-studio__btn-row" style="margin-top:12px">
+          <div class="ztu-studio__btn-row" style="margin-top:10px">
             <button type="button" class="ztu-studio__btn" id="ztu-reset-custom">Скинути налаштування кольорів</button>
           </div>
         </section>
 
-        <!-- TAB 3: EFFECTS, NEON, LAYOUT, WALLPAPER, EXPORT -->
+        <!-- TAB 3: BACKGROUND & AMBIENT FX -->
         <section class="ztu-studio__panel" data-panel="fx" hidden>
-          <div class="ztu-studio__field">
-            <div class="ztu-studio__field-head"><span>Атмосферний ефект</span></div>
-            <div class="ztu-studio__chips" id="ztu-fx-chips"></div>
-          </div>
-
-          <div class="ztu-studio__field" style="margin-top:12px">
-            <div class="ztu-studio__field-head">
-              <span>Швидкість ефекту</span>
-              <span class="ztu-studio__field-val" id="ztu-val-fxspeed">1.0x</span>
+          <details class="ztu-acc" open>
+            <summary class="ztu-acc__sum">Атмосферні ефекти (FX)</summary>
+            <div class="ztu-acc__body">
+              <div class="ztu-studio__chips" id="ztu-fx-chips"></div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head">
+                  <span>Швидкість ефекту</span>
+                  <span class="ztu-studio__field-val" id="ztu-val-fxspeed">1.0x</span>
+                </div>
+                <input type="range" class="ztu-studio__range" id="ztu-range-fxspeed" min="0.2" max="3.0" step="0.1" value="1.0">
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head">
+                  <span>Щільність частинок</span>
+                  <span class="ztu-studio__field-val" id="ztu-val-fxdensity">100%</span>
+                </div>
+                <input type="range" class="ztu-studio__range" id="ztu-range-fxdensity" min="20" max="200" step="10" value="100">
+              </div>
             </div>
-            <input type="range" class="ztu-studio__range" id="ztu-range-fxspeed" min="0.2" max="3.0" step="0.1" value="1.0">
-          </div>
+          </details>
 
-          <div class="ztu-studio__field" style="margin-top:10px">
-            <div class="ztu-studio__field-head">
-              <span>Щільність частинок</span>
-              <span class="ztu-studio__field-val" id="ztu-val-fxdensity">100%</span>
+          <details class="ztu-acc" open>
+            <summary class="ztu-acc__sum">Шпалери та патерни</summary>
+            <div class="ztu-acc__body">
+              <input type="url" class="ztu-studio__input" id="ztu-bg-url" placeholder="Пряме посилання (.jpg/.png/.webp) або файл з ПК">
+              <input type="file" id="ztu-bg-file" accept="image/*" hidden>
+              <div class="ztu-studio__btn-row">
+                <button type="button" class="ztu-studio__btn ztu-studio__btn--primary" id="ztu-upload-bg">Завантажити з ПК</button>
+                <button type="button" class="ztu-studio__btn" id="ztu-apply-bg">Застосувати URL</button>
+                <button type="button" class="ztu-studio__btn" id="ztu-clear-bg">Прибрати</button>
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Вбудований патерн</span></div>
+                <div class="ztu-studio__chips" id="ztu-bgpattern-chips">
+                  <button type="button" class="ztu-studio__chip" data-bgpattern="none" aria-pressed="true">Колір теми</button>
+                  <button type="button" class="ztu-studio__chip" data-bgpattern="cyber-grid" aria-pressed="false">Кібер-сітка</button>
+                  <button type="button" class="ztu-studio__chip" data-bgpattern="anime-sky" aria-pressed="false">Сутінки</button>
+                  <button type="button" class="ztu-studio__chip" data-bgpattern="dots" aria-pressed="false">Манга-крапки</button>
+                  <button type="button" class="ztu-studio__chip" data-bgpattern="waves" aria-pressed="false">Неон-хвилі</button>
+                </div>
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Позиція шпалер</span></div>
+                <div class="ztu-studio__chips" id="ztu-bgpos-chips">
+                  <button type="button" class="ztu-studio__chip" data-bgpos="center center" aria-pressed="true">Центр</button>
+                  <button type="button" class="ztu-studio__chip" data-bgpos="center top" aria-pressed="false">Зверху</button>
+                  <button type="button" class="ztu-studio__chip" data-bgpos="center bottom" aria-pressed="false">Знизу</button>
+                  <button type="button" class="ztu-studio__chip" data-bgpos="left center" aria-pressed="false">Зліва</button>
+                  <button type="button" class="ztu-studio__chip" data-bgpos="right center" aria-pressed="false">Справа</button>
+                </div>
+              </div>
             </div>
-            <input type="range" class="ztu-studio__range" id="ztu-range-fxdensity" min="20" max="200" step="10" value="100">
-          </div>
+          </details>
 
-          <div class="ztu-studio__field" style="margin-top:14px">
-            <div class="ztu-studio__field-head">
-              <span>Інтенсивність неона</span>
-              <span class="ztu-studio__field-val" id="ztu-val-neon">0%</span>
+          <details class="ztu-acc">
+            <summary class="ztu-acc__sum">Фільтри фону (Боке / Ч/Б / Віньєтка)</summary>
+            <div class="ztu-acc__body">
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Затемнення фону</span><span class="ztu-studio__field-val" id="ztu-val-bgdim">65%</span></div>
+                <input type="range" class="ztu-studio__range" id="ztu-range-bgdim" min="0" max="95" step="5" value="65">
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Розмиття шпалер (Боке)</span><span class="ztu-studio__field-val" id="ztu-val-bgblur">0px</span></div>
+                <input type="range" class="ztu-studio__range" id="ztu-range-bgblur" min="0" max="24" step="1" value="0">
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Насиченість (0% = Ч/Б манга)</span><span class="ztu-studio__field-val" id="ztu-val-bgsat">100%</span></div>
+                <input type="range" class="ztu-studio__range" id="ztu-range-bgsat" min="0" max="200" step="10" value="100">
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Масштаб (Зум фону)</span><span class="ztu-studio__field-val" id="ztu-val-bgscale">100%</span></div>
+                <input type="range" class="ztu-studio__range" id="ztu-range-bgscale" min="100" max="150" step="5" value="100">
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Кіно-віньєтка по краях</span><span class="ztu-studio__field-val" id="ztu-val-bgvig">0%</span></div>
+                <input type="range" class="ztu-studio__range" id="ztu-range-bgvig" min="0" max="100" step="5" value="0">
+              </div>
             </div>
-            <input type="range" class="ztu-studio__range" id="ztu-range-neon" min="0" max="100" step="5" value="0">
-            <div class="ztu-studio__chips" id="ztu-glow-chips" style="margin-top:4px"></div>
-          </div>
+          </details>
+        </section>
 
-          <div class="ztu-studio__field" style="margin-top:14px">
-            <div class="ztu-studio__field-head">
-              <span>Скляний ефект (Blur)</span>
-              <span class="ztu-studio__field-val" id="ztu-val-glass">0px</span>
+        <!-- TAB 4: STYLE, LAYOUT & JSON BACKUP -->
+        <section class="ztu-studio__panel" data-panel="style" hidden>
+          <details class="ztu-acc" open>
+            <summary class="ztu-acc__sum">Неон, скло та рамки</summary>
+            <div class="ztu-acc__body">
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Інтенсивність неона</span><span class="ztu-studio__field-val" id="ztu-val-neon">0%</span></div>
+                <input type="range" class="ztu-studio__range" id="ztu-range-neon" min="0" max="100" step="5" value="0">
+                <div class="ztu-studio__chips" id="ztu-glow-chips" style="margin-top:4px"></div>
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Прозорість карток</span><span class="ztu-studio__field-val" id="ztu-val-opacity">100%</span></div>
+                <input type="range" class="ztu-studio__range" id="ztu-range-opacity" min="40" max="100" step="5" value="100">
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Скляний ефект (Blur)</span><span class="ztu-studio__field-val" id="ztu-val-glass">0px</span></div>
+                <input type="range" class="ztu-studio__range" id="ztu-range-glass" min="0" max="20" step="1" value="0">
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Скруглення кутів</span><span class="ztu-studio__field-val" id="ztu-val-radius">12px</span></div>
+                <input type="range" class="ztu-studio__range" id="ztu-range-radius" min="4" max="20" step="1" value="12">
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Товщина рамок</span></div>
+                <div class="ztu-studio__chips" id="ztu-borderw-chips">
+                  <button type="button" class="ztu-studio__chip" data-borderw="1" aria-pressed="true">Тонкі (1px)</button>
+                  <button type="button" class="ztu-studio__chip" data-borderw="2" aria-pressed="false">Жирні (2px)</button>
+                </div>
+              </div>
             </div>
-            <input type="range" class="ztu-studio__range" id="ztu-range-glass" min="0" max="20" step="1" value="0">
-          </div>
+          </details>
 
-          <div class="ztu-studio__field" style="margin-top:10px">
-            <div class="ztu-studio__field-head">
-              <span>Скруглення кутів</span>
-              <span class="ztu-studio__field-val" id="ztu-val-radius">12px</span>
+          <details class="ztu-acc" open>
+            <summary class="ztu-acc__sum">Макет, шрифт та анімації</summary>
+            <div class="ztu-acc__body">
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Ширина сторінок</span><span class="ztu-studio__field-val" id="ztu-val-width">Стандарт (1360px)</span></div>
+                <input type="range" class="ztu-studio__range" id="ztu-range-width" min="1100" max="2600" step="60" value="1360">
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Масштаб шрифту</span><span class="ztu-studio__field-val" id="ztu-val-fontscale">100%</span></div>
+                <input type="range" class="ztu-studio__range" id="ztu-range-fontscale" min="90" max="115" step="1" value="100">
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Шрифт інтерфейсу</span></div>
+                <select class="ztu-studio__select" id="ztu-select-font"></select>
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Формат часу в розкладі</span></div>
+                <div class="ztu-studio__chips" id="ztu-timefmt-chips">
+                  <button type="button" class="ztu-studio__chip" data-timefmt="inline" aria-pressed="true">В рядок (08:30)</button>
+                  <button type="button" class="ztu-studio__chip" data-timefmt="stacked" aria-pressed="false">Стовпчик (08/30)</button>
+                </div>
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Анімації інтерфейсу</span></div>
+                <div class="ztu-studio__chips" id="ztu-motion-chips">
+                  <button type="button" class="ztu-studio__chip" data-motion="smooth" aria-pressed="true">Плавні</button>
+                  <button type="button" class="ztu-studio__chip" data-motion="fast" aria-pressed="false">Швидкі</button>
+                  <button type="button" class="ztu-studio__chip" data-motion="off" aria-pressed="false">Вимкнено</button>
+                </div>
+              </div>
             </div>
-            <input type="range" class="ztu-studio__range" id="ztu-range-radius" min="4" max="20" step="1" value="12">
-          </div>
+          </details>
 
-          <div class="ztu-studio__field" style="margin-top:10px">
-            <div class="ztu-studio__field-head">
-              <span>Ширина сторінок</span>
-              <span class="ztu-studio__field-val" id="ztu-val-width">Стандарт (1360px)</span>
+          <details class="ztu-acc">
+            <summary class="ztu-acc__sum">Експорт / Імпорт теми (JSON)</summary>
+            <div class="ztu-acc__body">
+              <textarea class="ztu-studio__textarea" id="ztu-json-io" placeholder="Натисніть «Експорт», щоб отримати JSON поточної теми, або вставте сюди JSON і натисніть «Імпорт»"></textarea>
+              <div class="ztu-studio__btn-row">
+                <button type="button" class="ztu-studio__btn" id="ztu-export-json">Експорт (копіювати)</button>
+                <button type="button" class="ztu-studio__btn ztu-studio__btn--primary" id="ztu-import-json">Імпортувати JSON</button>
+              </div>
             </div>
-            <input type="range" class="ztu-studio__range" id="ztu-range-width" min="1100" max="2600" step="60" value="1360">
-          </div>
-
-          <div class="ztu-studio__field" style="margin-top:10px">
-            <div class="ztu-studio__field-head">
-              <span>Масштаб шрифту</span>
-              <span class="ztu-studio__field-val" id="ztu-val-fontscale">100%</span>
-            </div>
-            <input type="range" class="ztu-studio__range" id="ztu-range-fontscale" min="90" max="115" step="1" value="100">
-          </div>
-
-          <div class="ztu-studio__field" style="margin-top:12px">
-            <div class="ztu-studio__field-head"><span>Формат часу в розкладі</span></div>
-            <div class="ztu-studio__chips" id="ztu-timefmt-chips">
-              <button type="button" class="ztu-studio__chip" data-timefmt="inline" aria-pressed="true">В рядок (08:30)</button>
-              <button type="button" class="ztu-studio__chip" data-timefmt="stacked" aria-pressed="false">Стовпчик (08/30)</button>
-            </div>
-          </div>
-
-          <div class="ztu-studio__field" style="margin-top:12px">
-            <div class="ztu-studio__field-head"><span>Шрифт інтерфейсу</span></div>
-            <select class="ztu-studio__select" id="ztu-select-font"></select>
-          </div>
-
-          <div class="ztu-studio__field" style="margin-top:14px">
-            <div class="ztu-studio__field-head"><span>Власний фон / Аніме-шпалери</span></div>
-            <input type="url" class="ztu-studio__input" id="ztu-bg-url" placeholder="Пряме посилання (.jpg/.png/.webp) або завантажте файл">
-            <input type="file" id="ztu-bg-file" accept="image/*" hidden>
-            <div class="ztu-studio__btn-row" style="margin-top:6px">
-              <button type="button" class="ztu-studio__btn ztu-studio__btn--primary" id="ztu-upload-bg">Завантажити з ПК</button>
-              <button type="button" class="ztu-studio__btn" id="ztu-apply-bg">Застосувати URL</button>
-              <button type="button" class="ztu-studio__btn" id="ztu-clear-bg">Прибрати</button>
-            </div>
-
-            <div class="ztu-studio__field-head" style="margin-top:10px"><span>Вбудований патерн (без картинки)</span></div>
-            <div class="ztu-studio__chips" id="ztu-bgpattern-chips">
-              <button type="button" class="ztu-studio__chip" data-bgpattern="none" aria-pressed="true">Колір теми</button>
-              <button type="button" class="ztu-studio__chip" data-bgpattern="cyber-grid" aria-pressed="false">Кібер-сітка</button>
-              <button type="button" class="ztu-studio__chip" data-bgpattern="anime-sky" aria-pressed="false">Сутінки</button>
-              <button type="button" class="ztu-studio__chip" data-bgpattern="dots" aria-pressed="false">Манга-крапки</button>
-              <button type="button" class="ztu-studio__chip" data-bgpattern="waves" aria-pressed="false">Неон-хвилі</button>
-            </div>
-
-            <div class="ztu-studio__field-head" style="margin-top:10px"><span>Позиція шпалер</span></div>
-            <div class="ztu-studio__chips" id="ztu-bgpos-chips">
-              <button type="button" class="ztu-studio__chip" data-bgpos="center center" aria-pressed="true">Центр</button>
-              <button type="button" class="ztu-studio__chip" data-bgpos="center top" aria-pressed="false">Зверху</button>
-              <button type="button" class="ztu-studio__chip" data-bgpos="center bottom" aria-pressed="false">Знизу</button>
-              <button type="button" class="ztu-studio__chip" data-bgpos="left center" aria-pressed="false">Зліва</button>
-              <button type="button" class="ztu-studio__chip" data-bgpos="right center" aria-pressed="false">Справа</button>
-            </div>
-
-            <div class="ztu-studio__field-head" style="margin-top:10px">
-              <span>Затемнення фону</span>
-              <span class="ztu-studio__field-val" id="ztu-val-bgdim">65%</span>
-            </div>
-            <input type="range" class="ztu-studio__range" id="ztu-range-bgdim" min="0" max="95" step="5" value="65">
-
-            <div class="ztu-studio__field-head" style="margin-top:8px">
-              <span>Розмиття шпалер (Боке)</span>
-              <span class="ztu-studio__field-val" id="ztu-val-bgblur">0px</span>
-            </div>
-            <input type="range" class="ztu-studio__range" id="ztu-range-bgblur" min="0" max="24" step="1" value="0">
-
-            <div class="ztu-studio__field-head" style="margin-top:8px">
-              <span>Насиченість (0% = Ч/Б манга)</span>
-              <span class="ztu-studio__field-val" id="ztu-val-bgsat">100%</span>
-            </div>
-            <input type="range" class="ztu-studio__range" id="ztu-range-bgsat" min="0" max="200" step="10" value="100">
-
-            <div class="ztu-studio__field-head" style="margin-top:8px">
-              <span>Масштаб (Зум фону)</span>
-              <span class="ztu-studio__field-val" id="ztu-val-bgscale">100%</span>
-            </div>
-            <input type="range" class="ztu-studio__range" id="ztu-range-bgscale" min="100" max="150" step="5" value="100">
-
-            <div class="ztu-studio__field-head" style="margin-top:8px">
-              <span>Кіно-віньєтка по краях</span>
-              <span class="ztu-studio__field-val" id="ztu-val-bgvig">0%</span>
-            </div>
-            <input type="range" class="ztu-studio__range" id="ztu-range-bgvig" min="0" max="100" step="5" value="0">
-          </div>
-
-          <div class="ztu-studio__field" style="margin-top:16px">
-            <div class="ztu-studio__field-head"><span>Експорт / Імпорт теми (JSON)</span></div>
-            <textarea class="ztu-studio__textarea" id="ztu-json-io" placeholder="Натисніть «Експорт», щоб отримати JSON поточної теми, або вставте сюди JSON і натисніть «Імпорт»"></textarea>
-            <div class="ztu-studio__btn-row">
-              <button type="button" class="ztu-studio__btn" id="ztu-export-json">Експорт (копіювати)</button>
-              <button type="button" class="ztu-studio__btn ztu-studio__btn--primary" id="ztu-import-json">Імпортувати JSON</button>
-            </div>
-          </div>
+          </details>
         </section>
       </div>
     `;
@@ -637,6 +694,9 @@
         glow: active.glow || 'none',
         neonIntensity: active.neonIntensity ?? 0,
         glass: active.glass || 0,
+        cardOpacity: active.cardOpacity ?? 100,
+        borderWidth: active.borderWidth || 1,
+        uiMotion: active.uiMotion || 'smooth',
         radius: active.radius || 12,
         contentWidth: active.contentWidth || 0,
         fontScale: active.fontScale || 100,
@@ -669,12 +729,17 @@
       P.save({ customTheme: next, fxOverride: null, uiPrefs });
     };
 
+    let presetFilter = 'all';
+    const presetSearch = drawer.querySelector('#ztu-preset-search');
+    const presetFilterBtns = [...drawer.querySelectorAll('#ztu-preset-filters [data-pfilter]')];
+
     const renderPresets = () => {
       const prefs = P.read();
       const activePreset = prefs.customTheme?.enabled ? 'custom' : (prefs.theme || 'light');
-      const animeBox = drawer.querySelector('#ztu-presets-anime');
-      const classicBox = drawer.querySelector('#ztu-presets-classic');
+      const gridBox = drawer.querySelector('#ztu-presets-grid');
+      const savedHeading = drawer.querySelector('#ztu-saved-heading');
       const savedBox = drawer.querySelector('#ztu-presets-saved');
+      const q = (presetSearch?.value || '').trim().toLowerCase();
 
       const makeCard = (preset) => {
         const btn = document.createElement('button');
@@ -700,8 +765,23 @@
         return btn;
       };
 
-      animeBox.replaceChildren(...T.PRESETS.filter((p) => p.category === 'anime').map(makeCard));
-      classicBox.replaceChildren(...T.PRESETS.filter((p) => p.category === 'classic').map(makeCard));
+      const filtered = presetFilter === 'saved'
+        ? []
+        : T.PRESETS.filter((p) => {
+            if (q && !p.name.toLowerCase().includes(q) && !p.id.toLowerCase().includes(q)) return false;
+            if (presetFilter === 'anime') return p.category === 'anime';
+            if (presetFilter === 'classic') return p.category === 'classic';
+            if (presetFilter === 'dark') return p.mode === 'dark';
+            if (presetFilter === 'light') return p.mode === 'light';
+            return true;
+          });
+
+      gridBox.hidden = presetFilter === 'saved';
+      gridBox.replaceChildren(...filtered.map(makeCard));
+
+      const showSaved = presetFilter === 'all' || presetFilter === 'saved';
+      savedHeading.hidden = !showSaved;
+      savedBox.hidden = !showSaved;
 
       const saved = Array.isArray(prefs.savedThemes) ? prefs.savedThemes : [];
       savedBox.innerHTML = '';
@@ -712,6 +792,7 @@
         savedBox.appendChild(empty);
       } else {
         saved.forEach((item, idx) => {
+          if (q && !item.name.toLowerCase().includes(q)) return;
           const row = document.createElement('div');
           row.className = 'ztu-saved-item';
           const c = item.config?.colors || {};
@@ -739,7 +820,36 @@
       }
     };
 
-    const colorFieldsBox = drawer.querySelector('#ztu-color-fields');
+    presetSearch.addEventListener('input', renderPresets);
+    presetFilterBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        presetFilter = b.dataset.pfilter;
+        presetFilterBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        renderPresets();
+      });
+    });
+
+    // 1-click Quick Accent Swatches
+    const quickAccentBox = drawer.querySelector('#ztu-quick-accents');
+    QUICK_ACCENTS.forEach((sw) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'ztu-accent-dot';
+      dot.style.background = `linear-gradient(135deg, ${sw.hex} 50%, ${sw.sec} 50%)`;
+      dot.title = `${sw.name} (${sw.hex})`;
+      dot.setAttribute('aria-label', sw.name);
+      dot.addEventListener('click', () => {
+        saveCustomPatch({ colors: { accent: sw.hex, secondary: sw.sec, badgeFlow: sw.hex, badgeLecture: sw.hex, badgeLab: sw.sec } });
+        showToast(`Акцент: ${sw.name}`);
+      });
+      quickAccentBox.appendChild(dot);
+    });
+
+    const colorGroupBoxes = {
+      base: drawer.querySelector('#ztu-colors-base'),
+      text: drawer.querySelector('#ztu-colors-text'),
+      badges: drawer.querySelector('#ztu-colors-badges')
+    };
     const colorInputs = {};
     COLOR_FIELDS.forEach((f) => {
       const row = document.createElement('div');
@@ -768,7 +878,7 @@
         saveCustomPatch({ colors: { [f.key]: val } });
       });
 
-      colorFieldsBox.appendChild(row);
+      (colorGroupBoxes[f.group] || colorGroupBoxes.base).appendChild(row);
     });
 
     // Populate FX chips, Glow chips, Font select
@@ -841,6 +951,23 @@
     rangeGlass.addEventListener('input', () => {
       valGlass.textContent = `${rangeGlass.value}px`;
       saveCustomPatch({ glass: Number(rangeGlass.value) });
+    });
+
+    const rangeOpacity = drawer.querySelector('#ztu-range-opacity');
+    const valOpacity = drawer.querySelector('#ztu-val-opacity');
+    rangeOpacity.addEventListener('input', () => {
+      valOpacity.textContent = `${rangeOpacity.value}%`;
+      saveCustomPatch({ cardOpacity: Number(rangeOpacity.value) });
+    });
+
+    const borderWBox = drawer.querySelector('#ztu-borderw-chips');
+    borderWBox.querySelectorAll('[data-borderw]').forEach((b) => {
+      b.addEventListener('click', () => saveCustomPatch({ borderWidth: Number(b.dataset.borderw) }));
+    });
+
+    const motionBox = drawer.querySelector('#ztu-motion-chips');
+    motionBox.querySelectorAll('[data-motion]').forEach((b) => {
+      b.addEventListener('click', () => saveCustomPatch({ uiMotion: b.dataset.motion }));
     });
 
     const rangeRadius = drawer.querySelector('#ztu-range-radius');
@@ -1045,6 +1172,10 @@
 
       rangeGlass.value = String(cfg.glass || 0);
       valGlass.textContent = `${cfg.glass || 0}px`;
+      rangeOpacity.value = String(cfg.cardOpacity ?? 100);
+      valOpacity.textContent = `${cfg.cardOpacity ?? 100}%`;
+      borderWBox.querySelectorAll('[data-borderw]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.borderw) === (cfg.borderWidth || 1))));
+      motionBox.querySelectorAll('[data-motion]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.motion === (cfg.uiMotion || 'smooth'))));
       rangeRadius.value = String(cfg.radius || 12);
       valRadius.textContent = `${cfg.radius || 12}px`;
 

@@ -980,24 +980,36 @@ html[data-ztu-enabled="true"] #schedule .pair-card:hover {
   border-color: var(--ztu-blue) !important;
 }
 
+html[data-ztu-enabled="true"] #schedule .pair-card .card-top-badge > :is(.bg-danger, .text-bg-danger, .badge-danger, .selective-badge, :first-child) {
+  background: var(--ztu-badge-selective, var(--ztu-red)) !important;
+  color: var(--ztu-badge-selective-ink, #FFFFFF) !important;
+  border-color: var(--ztu-badge-selective, var(--ztu-red)) !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .pair-card .card-top-badge > :is(.bg-primary, .bg-info, .text-bg-primary, .text-bg-info, .badge-primary, .badge-info, :nth-child(2)) {
+  background: var(--ztu-badge-flow, var(--ztu-blue)) !important;
+  color: var(--ztu-badge-flow-ink, #FFFFFF) !important;
+  border-color: var(--ztu-badge-flow, var(--ztu-blue)) !important;
+}
+
 html[data-ztu-enabled="true"] #schedule .badge-blue {
-  background: var(--ztu-blue-soft) !important;
-  border-color: var(--ztu-blue) !important;
-  color: var(--ztu-blue) !important;
+  background: var(--ztu-badge-lecture-soft, var(--ztu-blue-soft)) !important;
+  border-color: var(--ztu-badge-lecture, var(--ztu-blue)) !important;
+  color: var(--ztu-badge-lecture, var(--ztu-blue)) !important;
   border-radius: var(--ztu-radius-tag) !important;
 }
 
 html[data-ztu-enabled="true"] #schedule .badge-green {
-  background: var(--ztu-green-soft) !important;
-  border-color: var(--ztu-green) !important;
-  color: var(--ztu-green-ink) !important;
+  background: var(--ztu-badge-practice-soft, var(--ztu-green-soft)) !important;
+  border-color: var(--ztu-badge-practice, var(--ztu-green)) !important;
+  color: var(--ztu-badge-practice, var(--ztu-green-ink)) !important;
   border-radius: var(--ztu-radius-tag) !important;
 }
 
 html[data-ztu-enabled="true"] #schedule .badge-purple {
-  background: var(--ztu-orange-soft) !important;
-  border-color: var(--ztu-orange-border) !important;
-  color: var(--ztu-orange-ink) !important;
+  background: var(--ztu-badge-lab-soft, var(--ztu-orange-soft)) !important;
+  border-color: var(--ztu-badge-lab, var(--ztu-orange-border)) !important;
+  color: var(--ztu-badge-lab, var(--ztu-orange-ink)) !important;
   border-radius: var(--ztu-radius-tag) !important;
 }
 

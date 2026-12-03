@@ -285,6 +285,28 @@ html[data-ztu-enabled="true"][data-ztu-glass="true"] :is(
 }
 
 /* Optional accent glow for anime & neon themes (scaled smoothly by neonIntensity slider) */
+html[data-ztu-enabled="true"] :is(
+  #schedule .nav-container,
+  #schedule .schedule-wrapper,
+  #schedule .pair-card,
+  .inp-student .inp-ack-banner,
+  .inp-student .inp-table-wrap,
+  .ztu-gpa-bar,
+  .ztu-plan-tools,
+  .point-item,
+  .sfee-summary
+) {
+  border-width: var(--ztu-border-w, 1px) !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-motion="fast"] * {
+  transition-duration: 75ms !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-motion="off"] * {
+  transition-duration: 0.01ms !important;
+}
+
 html[data-ztu-enabled="true"]:is([data-ztu-glow="subtle"], [data-ztu-glow="vibrant"]) :is(
   .inp-student .inp-ack-banner,
   .inp-student .inp-table-wrap,

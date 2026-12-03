@@ -97,6 +97,7 @@
     root.setAttribute('data-ztu-glass', config.glass > 0 ? 'true' : 'false');
     root.setAttribute('data-ztu-has-bg', config.bgImage ? 'true' : 'false');
     root.setAttribute('data-ztu-bg-pattern', config.bgPattern || 'none');
+    root.setAttribute('data-ztu-motion', config.uiMotion || 'smooth');
 
     clearInlineVars(root);
     Object.entries(vars).forEach(([k, v]) => {

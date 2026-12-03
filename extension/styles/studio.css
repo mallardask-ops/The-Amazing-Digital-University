@@ -143,25 +143,106 @@ html[data-ztu-enabled="false"] #ztu-fx-canvas {
 
 .ztu-studio__tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 4px;
-  padding: 10px 14px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--ztu-border);
   background: var(--ztu-surface-subtle);
 }
 
 .ztu-studio__tab {
   min-height: 34px;
-  padding: 6px 8px;
+  padding: 6px 6px;
   border: 1px solid transparent;
   border-radius: var(--ztu-radius-control);
   background: transparent;
   color: var(--ztu-ink-secondary);
   font-family: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-size: 0.78rem;
+  font-weight: 700;
   cursor: pointer;
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+/* Interactive Collapsible Category Accordions */
+.ztu-acc {
+  border: 1px solid var(--ztu-border);
+  border-radius: var(--ztu-radius-control);
+  background: var(--ztu-surface-subtle);
+  overflow: hidden;
+}
+
+.ztu-acc + .ztu-acc {
+  margin-top: 10px;
+}
+
+.ztu-acc__sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--ztu-ink);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.ztu-acc__sum::-webkit-details-marker {
+  display: none;
+}
+
+.ztu-acc__sum::after {
+  content: "▾";
+  font-size: 0.85rem;
+  color: var(--ztu-ink-secondary);
+  transition: transform 160ms ease;
+}
+
+.ztu-acc[open] > .ztu-acc__sum::after {
+  transform: rotate(180deg);
+}
+
+.ztu-acc__body {
+  padding: 2px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--ztu-border);
+}
+
+/* 1-click Quick Accent Swatches */
+.ztu-accent-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: var(--ztu-radius-control);
+  border: 1px solid var(--ztu-border);
+  background: var(--ztu-surface-subtle);
+}
+
+.ztu-accent-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  transition: transform 130ms ease, box-shadow 130ms ease;
+}
+
+.ztu-accent-dot:hover {
+  transform: scale(1.16);
+  box-shadow: 0 0 0 2px var(--ztu-ink);
+}
+
+.ztu-studio__filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0 10px;
 }
 
 .ztu-studio__tab:hover {

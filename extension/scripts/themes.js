@@ -521,6 +521,19 @@
         if (custom.colors[k]) colors[k] = normalizeHex(custom.colors[k], colors[k]);
       });
     }
+    // Optional schedule badge colors (default to semantic theme colors if unset)
+    const badgeDefaults = {
+      badgeSelective: colors.danger,
+      badgeFlow: colors.accent,
+      badgeLecture: colors.accent,
+      badgeLab: colors.secondary,
+      badgePractice: colors.success
+    };
+    Object.keys(badgeDefaults).forEach((k) => {
+      colors[k] = useCustom && custom.colors?.[k]
+        ? normalizeHex(custom.colors[k], badgeDefaults[k])
+        : badgeDefaults[k];
+    });
 
     const fx = useCustom && typeof custom.fx === 'string' ? custom.fx : (prefs?.fxOverride ?? base.fx ?? 'none');
     const fxSpeed = useCustom && typeof custom.fxSpeed === 'number'
@@ -535,6 +548,9 @@
       ? clamp(custom.neonIntensity, 0, 100)
       : defaultNeon;
     const glass = useCustom && typeof custom.glass === 'number' ? clamp(custom.glass, 0, 20) : (base.glass || 0);
+    const cardOpacity = useCustom && typeof custom.cardOpacity === 'number' ? clamp(custom.cardOpacity, 40, 100) : 100;
+    const borderWidth = useCustom && custom.borderWidth === 2 ? 2 : 1;
+    const uiMotion = useCustom && ['smooth', 'fast', 'off'].includes(custom.uiMotion) ? custom.uiMotion : 'smooth';
     const radius = useCustom && typeof custom.radius === 'number' ? clamp(custom.radius, 4, 20) : (base.radius || 12);
     const contentWidth = useCustom && typeof custom.contentWidth === 'number'
       ? clamp(custom.contentWidth, 0, 2600)
@@ -568,6 +584,9 @@
       glow: neonIntensity >= 60 ? 'vibrant' : (neonIntensity > 0 ? 'subtle' : 'none'),
       neonIntensity,
       glass,
+      cardOpacity,
+      borderWidth,
+      uiMotion,
       radius,
       contentWidth,
       fontScale,
@@ -669,11 +688,22 @@
 
     const borderControl = dark ? mix(border, '#FFFFFF', 0.28) : mix(border, '#141D2E', 0.35);
 
-    const glassAlpha = config.glass > 0
+    const autoAlpha = config.glass > 0
       ? (config.bgImage ? clamp(0.88 - config.glass * 0.018, 0.56, 0.88) : clamp(0.96 - config.glass * 0.012, 0.72, 0.96))
       : 1;
-    const surfaceRendered = config.glass > 0 || config.bgImage ? rgba(surface, glassAlpha) : surface;
-    const sidebarRendered = config.glass > 0 && config.bgImage ? rgba(sidebarBg, 0.86) : sidebarBg;
+    const userAlpha = typeof config.cardOpacity === 'number' && config.cardOpacity < 100
+      ? clamp(config.cardOpacity / 100, 0.4, 1)
+      : autoAlpha;
+    const surfaceRendered = userAlpha < 1 ? rgba(surface, userAlpha) : surface;
+    const sidebarRendered = (config.glass > 0 && config.bgImage) || userAlpha < 0.92
+      ? rgba(sidebarBg, clamp(Math.max(userAlpha, 0.78), 0.78, 0.95))
+      : sidebarBg;
+
+    const badgeSelective = normalizeHex(c.badgeSelective, danger);
+    const badgeFlow = normalizeHex(c.badgeFlow, accent);
+    const badgeLecture = normalizeHex(c.badgeLecture, accent);
+    const badgeLab = normalizeHex(c.badgeLab, secondary);
+    const badgePractice = normalizeHex(c.badgePractice, success);
 
     const rPanel = clamp(config.radius || 12, 4, 20);
     const rControl = Math.max(4, Math.round(rPanel * 0.67));
@@ -716,6 +746,18 @@
       '--ztu-red': danger,
       '--ztu-red-ink': dangerInk,
       '--ztu-red-soft': dangerSoft,
+
+      '--ztu-badge-selective': badgeSelective,
+      '--ztu-badge-selective-ink': bestTextOn(badgeSelective),
+      '--ztu-badge-flow': badgeFlow,
+      '--ztu-badge-flow-ink': bestTextOn(badgeFlow),
+      '--ztu-badge-lecture': badgeLecture,
+      '--ztu-badge-lecture-soft': dark ? rgba(badgeLecture, 0.16) : mix('#FFFFFF', badgeLecture, 0.12),
+      '--ztu-badge-lab': badgeLab,
+      '--ztu-badge-lab-soft': dark ? rgba(badgeLab, 0.16) : mix('#FFFFFF', badgeLab, 0.12),
+      '--ztu-badge-practice': badgePractice,
+      '--ztu-badge-practice-soft': dark ? rgba(badgePractice, 0.16) : mix('#FFFFFF', badgePractice, 0.12),
+      '--ztu-border-w': `${config.borderWidth === 2 ? 2 : 1}px`,
 
       '--ztu-canvas': canvas,
       '--ztu-surface': surfaceRendered,
@@ -805,9 +847,10 @@
     const base = PRESET_MAP.dark.colors;
     const colors = {};
     if (raw.colors && typeof raw.colors === 'object') {
-      Object.keys(base).forEach((k) => {
+      const allKeys = [...Object.keys(base), 'badgeSelective', 'badgeFlow', 'badgeLecture', 'badgeLab', 'badgePractice'];
+      allKeys.forEach((k) => {
         if (typeof raw.colors[k] === 'string') {
-          colors[k] = normalizeHex(raw.colors[k], base[k]);
+          colors[k] = normalizeHex(raw.colors[k], base[k] || '#7FA7FF');
         }
       });
     }
@@ -828,6 +871,9 @@
       glow,
       neonIntensity: typeof raw.neonIntensity === 'number' ? clamp(raw.neonIntensity, 0, 100) : fallbackNeon,
       glass: clamp(Number(raw.glass) || 0, 0, 20),
+      cardOpacity: typeof raw.cardOpacity === 'number' ? clamp(raw.cardOpacity, 40, 100) : 100,
+      borderWidth: raw.borderWidth === 2 ? 2 : 1,
+      uiMotion: ['smooth', 'fast', 'off'].includes(raw.uiMotion) ? raw.uiMotion : 'smooth',
       radius: clamp(Number(raw.radius) || 12, 4, 20),
       contentWidth: typeof raw.contentWidth === 'number' ? clamp(raw.contentWidth, 0, 2600) : 0,
       fontScale: clamp(Number(raw.fontScale) || 100, 90, 115),
