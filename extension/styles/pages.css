@@ -825,15 +825,31 @@ html[data-ztu-enabled="true"][data-ztu-time-format="inline"] {
   --ztu-time-col: 76px;
 }
 
+html[data-ztu-enabled="true"] #schedule .ztu-time-orig {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+html[data-ztu-enabled="true"] #schedule .ztu-time-orig > div {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--ztu-ink) !important;
+  height: 100% !important;
+}
+
 html[data-ztu-enabled="true"] #schedule .ztu-time-inline {
   display: none;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
   height: 100%;
-  min-height: 92px;
-  padding: 6px 4px;
+  padding: 12px 4px;
+  box-sizing: border-box;
   font-variant-numeric: tabular-nums;
 }
 
@@ -859,12 +875,30 @@ html[data-ztu-enabled="true"][data-ztu-time-format="inline"] #schedule .ztu-time
   font-weight: 600;
 }
 
+.ztu-time-inline__mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  gap: 5px;
+  width: 100%;
+  min-height: 36px;
+}
+
 .ztu-time-inline__line {
   width: 1px;
-  flex: 1 1 22px;
-  min-height: 18px;
-  max-height: 44px;
+  flex: 1 1 12px;
+  min-height: 10px;
   border-left: 1px dashed var(--ztu-border-control);
+}
+
+.ztu-time-inline__clock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ztu-ink-secondary);
+  flex-shrink: 0;
 }
 
 .ztu-time-mode-btn {
