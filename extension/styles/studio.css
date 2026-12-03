@@ -77,6 +77,8 @@ html[data-ztu-enabled="false"] #ztu-fx-canvas {
   bottom: 0;
   z-index: 1210;
   width: min(410px, 94vw);
+  max-height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   display: flex;
   flex-direction: column;
   background: var(--ztu-surface-solid, var(--ztu-surface));

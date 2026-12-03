@@ -112,22 +112,38 @@
   if (openStudioBtn) {
     openStudioBtn.addEventListener('click', () => {
       if (!api?.tabs?.query) return;
-      api.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      let handled = false;
+      const onTabs = (tabs) => {
+        if (handled) return;
+        handled = true;
         const tab = tabs?.[0];
         const isCabinet = tab?.url && /^https:\/\/((new)?cabinet\.ztu\.edu\.ua|cabinet\.kai\.edu\.ua)\//i.test(tab.url);
         if (isCabinet && api.tabs.sendMessage) {
-          api.tabs.sendMessage(tab.id, { type: 'ztu:open-studio' }, () => {
-            if (api.runtime?.lastError) {
+          let msgDone = false;
+          const finishMsg = (err) => {
+            if (msgDone) return;
+            msgDone = true;
+            if (err || api.runtime?.lastError) {
               openStudioBtn.textContent = 'Оновіть вкладку кабінету (F5) і спробуйте ще раз';
               return;
             }
             window.close();
-          });
+          };
+          try {
+            const p = api.tabs.sendMessage(tab.id, { type: 'ztu:open-studio' }, () => finishMsg(null));
+            if (p && typeof p.then === 'function') p.then(() => finishMsg(null)).catch((e) => finishMsg(e));
+          } catch (e) {
+            finishMsg(e);
+          }
         } else if (api.tabs.create) {
           api.tabs.create({ url: 'https://cabinet.ztu.edu.ua/student/individual-plan' });
           window.close();
         }
-      });
+      };
+      try {
+        const p = api.tabs.query({ active: true, currentWindow: true }, onTabs);
+        if (p && typeof p.then === 'function') p.then(onTabs).catch(() => {});
+      } catch {}
     });
   }
 

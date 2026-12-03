@@ -197,6 +197,12 @@ html[data-ztu-enabled="true"][data-ztu-has-bg="true"] body {
   background-attachment: fixed !important;
 }
 
+@supports (-webkit-touch-callout: none) {
+  html[data-ztu-enabled="true"][data-ztu-has-bg="true"] body {
+    background-attachment: scroll !important;
+  }
+}
+
 /* Optional glassmorphism for anime & custom themes */
 html[data-ztu-enabled="true"][data-ztu-glass="true"] :is(
   .ztu-topbar,
