@@ -626,6 +626,57 @@
       }
     });
 
+    // Toggleable wide inline time column (08:30 / 09:50) vs classic stacked (08 / 30)
+    const timeCells = [...schedule.querySelectorAll('.schedule-grid .grid-row > .grid-cell:first-child')];
+    timeCells.forEach((cell) => {
+      if (cell.classList.contains('ztu-time-cell-ready')) return;
+      const nums = (cell.textContent || '').match(/\d{1,2}/g);
+      if (!nums || nums.length < 4) return;
+      const [h1, m1, h2, m2] = nums.slice(0, 4).map((n) => n.padStart(2, '0'));
+      const origWrap = document.createElement('div');
+      origWrap.className = 'ztu-time-orig';
+      while (cell.firstChild) origWrap.appendChild(cell.firstChild);
+      const inlineEl = document.createElement('div');
+      inlineEl.className = 'ztu-time-inline';
+      inlineEl.innerHTML = `
+        <span class="ztu-time-inline__start">${h1}:${m1}</span>
+        <span class="ztu-time-inline__line" aria-hidden="true"></span>
+        <span class="ztu-time-inline__end">${h2}:${m2}</span>
+      `;
+      cell.append(origWrap, inlineEl);
+      cell.classList.add('ztu-time-cell-ready');
+    });
+
+    if (timeCells.length > 0 && !schedule.querySelector('.ztu-time-mode-btn')) {
+      const nav = schedule.querySelector('.nav-container');
+      const tableList = nav?.querySelector('.table-list');
+      if (nav) {
+        const modeBtn = document.createElement('button');
+        modeBtn.type = 'button';
+        modeBtn.className = 'ztu-time-mode-btn';
+        const syncModeBtn = () => {
+          const isInline = document.documentElement.getAttribute('data-ztu-time-format') !== 'stacked';
+          modeBtn.textContent = isInline ? 'Час: 08:30' : 'Час: 08/30';
+          modeBtn.title = isInline
+            ? 'Перемкнути час у стовпчик (08 / 30)'
+            : 'Перемкнути час в один рядок (08:30)';
+          modeBtn.setAttribute('aria-pressed', String(isInline));
+        };
+        syncModeBtn();
+        modeBtn.addEventListener('click', () => {
+          const P = window.__ZTU_PREFS__;
+          if (!P) return;
+          const prefs = P.read();
+          const cur = prefs.uiPrefs?.timeFormat === 'stacked' ? 'stacked' : 'inline';
+          const next = cur === 'inline' ? 'stacked' : 'inline';
+          P.save({ uiPrefs: { ...(prefs.uiPrefs || {}), timeFormat: next } });
+        });
+        document.addEventListener('ztu:prefs-changed', syncModeBtn);
+        if (tableList) nav.insertBefore(modeBtn, tableList);
+        else nav.appendChild(modeBtn);
+      }
+    }
+
     // Schedule notes (List view .pair-description-note):
     // keep the teacher's line breaks and links, replace raw URLs that duplicate the
     // links block with compact link chips, and offer a toggle to view the original.

@@ -65,6 +65,8 @@
     root.setAttribute('data-ztu-theme-pref', prefs.theme || 'light');
     root.setAttribute('data-ztu-density', prefs.density === 'compact' ? 'compact' : 'comfortable');
     root.setAttribute('data-ztu-sidebar', prefs.collapsed ? 'collapsed' : 'expanded');
+    const timeFormat = prefs.uiPrefs?.timeFormat === 'stacked' ? 'stacked' : 'inline';
+    root.setAttribute('data-ztu-time-format', timeFormat);
 
     if (!enabled) {
       clearInlineVars(root);

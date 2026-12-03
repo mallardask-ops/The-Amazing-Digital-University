@@ -709,7 +709,7 @@ html[data-ztu-enabled="true"] #schedule .schedule-grid {
   display: grid !important;
   width: 100% !important;
   min-width: 980px !important;
-  grid-template-columns: 52px repeat(7, minmax(132px, 1fr)) !important;
+  grid-template-columns: var(--ztu-time-col, 52px) repeat(7, minmax(132px, 1fr)) !important;
   row-gap: 0 !important;
   column-gap: 0 !important;
 }
@@ -736,7 +736,7 @@ html[data-ztu-enabled="true"] #schedule .grid-row {
 /* Auto-hide empty Sunday / Weekend so Mon-Sat or Mon-Fri fits cleanly without horizontal clipping */
 html[data-ztu-enabled="true"] #schedule .ztu-hide-sunday .schedule-grid {
   min-width: 880px !important;
-  grid-template-columns: 52px repeat(6, minmax(138px, 1fr)) !important;
+  grid-template-columns: var(--ztu-time-col, 52px) repeat(6, minmax(138px, 1fr)) !important;
 }
 
 html[data-ztu-enabled="true"] #schedule .ztu-hide-sunday .grid-header-row > :nth-child(7),
@@ -746,7 +746,7 @@ html[data-ztu-enabled="true"] #schedule .ztu-hide-sunday .grid-row > :nth-child(
 
 html[data-ztu-enabled="true"] #schedule .ztu-hide-weekend .schedule-grid {
   min-width: 760px !important;
-  grid-template-columns: 52px repeat(5, minmax(140px, 1fr)) !important;
+  grid-template-columns: var(--ztu-time-col, 52px) repeat(5, minmax(140px, 1fr)) !important;
 }
 
 html[data-ztu-enabled="true"] #schedule .ztu-hide-weekend .grid-header-row > :nth-child(6),
@@ -818,6 +818,78 @@ html[data-ztu-enabled="true"] #schedule .grid-row > .grid-cell:first-child > div
 
 html[data-ztu-enabled="true"] #schedule .vr {
   border-left: 1px dashed var(--ztu-border-control) !important;
+}
+
+/* Toggleable Wide Inline Time Column (08:30 / 09:50) vs Classic Stacked (08 / 30) */
+html[data-ztu-enabled="true"][data-ztu-time-format="inline"] {
+  --ztu-time-col: 76px;
+}
+
+html[data-ztu-enabled="true"] #schedule .ztu-time-inline {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  min-height: 92px;
+  padding: 6px 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ztu-enabled="true"][data-ztu-time-format="inline"] #schedule .ztu-time-cell-ready .ztu-time-orig {
+  display: none !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-time-format="inline"] #schedule .ztu-time-cell-ready .ztu-time-inline {
+  display: flex !important;
+}
+
+.ztu-time-inline__start,
+.ztu-time-inline__end {
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ztu-ink);
+  white-space: nowrap;
+}
+
+.ztu-time-inline__end {
+  color: var(--ztu-ink-secondary);
+  font-weight: 600;
+}
+
+.ztu-time-inline__line {
+  width: 1px;
+  flex: 1 1 22px;
+  min-height: 18px;
+  max-height: 44px;
+  border-left: 1px dashed var(--ztu-border-control);
+}
+
+.ztu-time-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: var(--ztu-radius-control);
+  border: 1px solid var(--ztu-border);
+  background: var(--ztu-surface-subtle);
+  color: var(--ztu-ink);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.ztu-time-mode-btn:hover {
+  border-color: var(--ztu-blue);
+  background: var(--ztu-blue-soft);
+  color: var(--ztu-blue);
 }
 
 /* Lesson Card inside Schedule (.pair-card) */

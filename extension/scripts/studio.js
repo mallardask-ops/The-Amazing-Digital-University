@@ -531,6 +531,14 @@
           </div>
 
           <div class="ztu-studio__field" style="margin-top:12px">
+            <div class="ztu-studio__field-head"><span>Формат часу в розкладі</span></div>
+            <div class="ztu-studio__chips" id="ztu-timefmt-chips">
+              <button type="button" class="ztu-studio__chip" data-timefmt="inline" aria-pressed="true">В рядок (08:30)</button>
+              <button type="button" class="ztu-studio__chip" data-timefmt="stacked" aria-pressed="false">Стовпчик (08/30)</button>
+            </div>
+          </div>
+
+          <div class="ztu-studio__field" style="margin-top:12px">
             <div class="ztu-studio__field-head"><span>Шрифт інтерфейсу</span></div>
             <select class="ztu-studio__select" id="ztu-select-font"></select>
           </div>
@@ -762,6 +770,14 @@
       saveCustomPatch({ neonIntensity: v, glow });
     });
 
+    const timeFmtBox = drawer.querySelector('#ztu-timefmt-chips');
+    timeFmtBox.querySelectorAll('[data-timefmt]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const prefs = P.read();
+        P.save({ uiPrefs: { ...(prefs.uiPrefs || {}), timeFormat: btn.dataset.timefmt } });
+      });
+    });
+
     const fontSelect = drawer.querySelector('#ztu-select-font');
     Object.values(T.FONTS).forEach((f) => {
       const opt = document.createElement('option');
@@ -955,6 +971,9 @@
       valWidth.textContent = wVal >= 2600 ? 'Повна ширина (100%)' : `${wVal}px`;
       rangeFontScale.value = String(cfg.fontScale || 100);
       valFontScale.textContent = `${cfg.fontScale || 100}%`;
+
+      const tFmt = P.read().uiPrefs?.timeFormat === 'stacked' ? 'stacked' : 'inline';
+      timeFmtBox.querySelectorAll('[data-timefmt]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.timefmt === tFmt)));
 
       fontSelect.value = cfg.font || 'montserrat';
       if (cfg.bgImage && cfg.bgImage.startsWith('data:image/')) {
