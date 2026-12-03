@@ -8,11 +8,20 @@
 </head>
 <body>
   <header class="pop-header">
-    <img src="../icons/icon48.png" width="28" height="28" alt="Логотип розширення Житомирська політехніка">
-    <div class="pop-header__titles">
-      <h1>Житомирська політехніка</h1>
-      <p>Кабінет здобувача · Студія тем</p>
+    <div class="pop-header__brand">
+      <img src="../icons/icon48.png" width="30" height="30" alt="Логотип">
+      <div class="pop-header__titles">
+        <h1>Житомирська політехніка</h1>
+        <div class="pop-header__meta">
+          <span>ZTU / КАІ / НАУ</span>
+          <span class="pop-active-pill" id="pop-active-badge">Тема</span>
+        </div>
+      </div>
     </div>
+    <label class="pop-switch" title="Увімкнути або вимкнути стиль">
+      <input type="checkbox" id="toggle-enabled" checked aria-label="Увімкнути новий інтерфейс">
+      <span class="pop-switch__track"></span>
+    </label>
   </header>
 
   <main class="pop-main">
@@ -24,24 +33,20 @@
       <a id="pop-update-link" href="https://github.com/mallardask-ops/The-Amazing-Digital-University/releases/latest" target="_blank" rel="noopener" class="pop-update__btn">Завантажити</a>
     </div>
 
-    <div class="pop-row pop-row--toggle">
-      <div>
-        <div class="pop-label">Новий інтерфейс</div>
-        <div class="pop-hint">Стиль для ZTU / КАІ (НАУ)</div>
-      </div>
-      <label class="pop-switch">
-        <input type="checkbox" id="toggle-enabled" checked aria-label="Увімкнути новий інтерфейс">
-        <span class="pop-switch__track"></span>
-      </label>
-    </div>
-
     <button type="button" id="btn-open-studio" class="pop-studio-btn">
-      <span>Відкрити конструктор кольорів і шпалер</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <circle cx="8.5" cy="10" r="1.2" fill="currentColor"/>
+        <circle cx="12" cy="7.5" r="1.2" fill="currentColor"/>
+        <circle cx="15.5" cy="10" r="1.2" fill="currentColor"/>
+        <circle cx="15" cy="14.5" r="1.4" fill="currentColor"/>
+      </svg>
+      <span>Студія тем, кольорів і шпалер</span>
     </button>
 
     <fieldset class="pop-group">
       <div class="pop-group__head">
-        <legend class="pop-label">Пресети тем</legend>
+        <legend class="pop-label">Швидкі пресети</legend>
         <div class="pop-cat-tabs" role="tablist">
           <button type="button" class="pop-cat-tab" data-cat="anime" aria-selected="true">Аніме</button>
           <button type="button" class="pop-cat-tab" data-cat="classic" aria-selected="false">Класика</button>
@@ -50,13 +55,13 @@
       <div id="pop-preset-grid" class="pop-preset-grid"></div>
     </fieldset>
 
-    <fieldset class="pop-group">
-      <legend class="pop-label">Щільність інтерфейсу</legend>
+    <div class="pop-density-row">
+      <span class="pop-label">Щільність</span>
       <div class="pop-segment" role="radiogroup" aria-label="Щільність інтерфейсу">
         <button type="button" class="pop-seg-btn" data-density="comfortable" aria-pressed="true">Стандарт</button>
         <button type="button" class="pop-seg-btn" data-density="compact" aria-pressed="false">Компакт</button>
       </div>
-    </fieldset>
+    </div>
 
     <nav class="pop-links" aria-label="Швидкі переходи">
       <a href="https://cabinet.ztu.edu.ua/student/schedule" target="_blank" rel="noopener" class="pop-link">Розклад</a>
@@ -65,11 +70,13 @@
       <a href="https://cabinet.ztu.edu.ua/student/fee" target="_blank" rel="noopener" class="pop-link">Оплата</a>
     </nav>
 
-    <div class="pop-footer">
-      <a href="../welcome/welcome.html" target="_blank" rel="noopener" class="pop-about">Про розширення</a>
-      <button type="button" id="btn-check-update" class="pop-about pop-about--btn">Перевірити оновлення</button>
-    </div>
-    <div id="pop-version" class="pop-version"></div>
+    <footer class="pop-footer">
+      <span id="pop-version" class="pop-version"></span>
+      <div class="pop-footer__links">
+        <a href="../welcome/welcome.html" target="_blank" rel="noopener" class="pop-about">Про нас</a>
+        <button type="button" id="btn-check-update" class="pop-about pop-about--btn">Оновлення</button>
+      </div>
+    </footer>
   </main>
 
   <script src="../scripts/themes.js"></script>

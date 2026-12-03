@@ -59,7 +59,7 @@ html[data-ztu-enabled="false"] #ztu-fx-canvas {
   position: fixed;
   inset: 0;
   z-index: 1200;
-  background: rgba(8, 12, 22, 0.34);
+  background: var(--ztu-studio-backdrop, rgba(8, 12, 22, 0.28));
   opacity: 0;
   pointer-events: none;
   transition: opacity 200ms ease;
@@ -81,7 +81,9 @@ html[data-ztu-enabled="false"] #ztu-fx-canvas {
   padding-bottom: env(safe-area-inset-bottom, 0px);
   display: flex;
   flex-direction: column;
-  background: var(--ztu-surface-solid, var(--ztu-surface));
+  background: var(--ztu-studio-bg, var(--ztu-surface-solid, var(--ztu-surface)));
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
   color: var(--ztu-ink);
   border-left: 1px solid var(--ztu-border);
   box-shadow: var(--ztu-shadow-float);
@@ -101,7 +103,7 @@ html[data-ztu-enabled="false"] #ztu-fx-canvas {
   gap: 10px;
   padding: 14px 16px;
   border-bottom: 1px solid var(--ztu-border);
-  background: var(--ztu-sidebar-bg-solid, var(--ztu-sidebar-bg));
+  background: var(--ztu-studio-head, var(--ztu-sidebar-bg-solid, var(--ztu-sidebar-bg)));
   color: var(--ztu-sidebar-ink, #FFFFFF);
 }
 

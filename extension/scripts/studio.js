@@ -607,6 +607,10 @@
                 <input type="range" class="ztu-studio__range" id="ztu-range-opacity" min="40" max="100" step="5" value="100">
               </div>
               <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Прозорість панелі Студії</span><span class="ztu-studio__field-val" id="ztu-val-studio-opacity">92%</span></div>
+                <input type="range" class="ztu-studio__range" id="ztu-range-studio-opacity" min="45" max="100" step="5" value="92">
+              </div>
+              <div class="ztu-studio__field">
                 <div class="ztu-studio__field-head"><span>Скляний ефект (Blur)</span><span class="ztu-studio__field-val" id="ztu-val-glass">0px</span></div>
                 <input type="range" class="ztu-studio__range" id="ztu-range-glass" min="0" max="20" step="1" value="0">
               </div>
@@ -695,6 +699,7 @@
         neonIntensity: active.neonIntensity ?? 0,
         glass: active.glass || 0,
         cardOpacity: active.cardOpacity ?? 100,
+        studioOpacity: active.studioOpacity ?? 92,
         borderWidth: active.borderWidth || 1,
         uiMotion: active.uiMotion || 'smooth',
         radius: active.radius || 12,
@@ -960,6 +965,13 @@
       saveCustomPatch({ cardOpacity: Number(rangeOpacity.value) });
     });
 
+    const rangeStudioOpacity = drawer.querySelector('#ztu-range-studio-opacity');
+    const valStudioOpacity = drawer.querySelector('#ztu-val-studio-opacity');
+    rangeStudioOpacity.addEventListener('input', () => {
+      valStudioOpacity.textContent = `${rangeStudioOpacity.value}%`;
+      saveCustomPatch({ studioOpacity: Number(rangeStudioOpacity.value) });
+    });
+
     const borderWBox = drawer.querySelector('#ztu-borderw-chips');
     borderWBox.querySelectorAll('[data-borderw]').forEach((b) => {
       b.addEventListener('click', () => saveCustomPatch({ borderWidth: Number(b.dataset.borderw) }));
@@ -1174,6 +1186,8 @@
       valGlass.textContent = `${cfg.glass || 0}px`;
       rangeOpacity.value = String(cfg.cardOpacity ?? 100);
       valOpacity.textContent = `${cfg.cardOpacity ?? 100}%`;
+      rangeStudioOpacity.value = String(cfg.studioOpacity ?? 92);
+      valStudioOpacity.textContent = `${cfg.studioOpacity ?? 92}%`;
       borderWBox.querySelectorAll('[data-borderw]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.borderw) === (cfg.borderWidth || 1))));
       motionBox.querySelectorAll('[data-motion]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.motion === (cfg.uiMotion || 'smooth'))));
       rangeRadius.value = String(cfg.radius || 12);

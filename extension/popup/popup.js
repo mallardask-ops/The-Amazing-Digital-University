@@ -70,6 +70,13 @@
     root.setProperty('--p-border-ctrl', vars['--ztu-border-control']);
     root.setProperty('--p-sidebar', vars['--ztu-sidebar-bg-solid']);
     root.setProperty('--p-sidebar-ink', vars['--ztu-sidebar-ink']);
+
+    const badge = document.getElementById('pop-active-badge');
+    if (badge) {
+      badge.textContent = cfg.isCustom
+        ? 'Власна тема'
+        : (T.PRESET_MAP?.[cfg.presetId]?.name || cfg.presetId);
+    }
   };
 
   const syncUI = (state) => {
