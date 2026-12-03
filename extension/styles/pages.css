@@ -905,25 +905,26 @@ html[data-ztu-enabled="true"][data-ztu-time-format="inline"] #schedule .ztu-time
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: 36px;
-  padding: 0 11px;
-  border-radius: var(--ztu-radius-control);
-  border: 1px solid var(--ztu-border);
-  background: var(--ztu-surface-subtle);
-  color: var(--ztu-ink);
-  font-family: inherit;
-  font-size: 0.78rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  width: 34px;
+  height: 36px;
+  padding: 0;
+  border-radius: var(--ztu-radius-tag);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ztu-ink-secondary);
   cursor: pointer;
+  flex-shrink: 0;
   transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
 }
 
 .ztu-time-mode-btn:hover {
-  border-color: var(--ztu-blue);
-  background: var(--ztu-blue-soft);
+  background: var(--ztu-surface-hover);
   color: var(--ztu-blue);
+}
+
+.ztu-time-mode-btn[aria-pressed="true"] {
+  color: var(--ztu-blue);
+  background: var(--ztu-blue-soft);
 }
 
 /* Lesson Card inside Schedule (.pair-card) */

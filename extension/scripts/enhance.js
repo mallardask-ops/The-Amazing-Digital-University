@@ -654,16 +654,17 @@
     if (timeCells.length > 0 && !schedule.querySelector('.ztu-time-mode-btn')) {
       const nav = schedule.querySelector('.nav-container');
       const tableList = nav?.querySelector('.table-list');
-      if (nav) {
+      if (tableList || nav) {
         const modeBtn = document.createElement('button');
         modeBtn.type = 'button';
         modeBtn.className = 'ztu-time-mode-btn';
+        modeBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
         const syncModeBtn = () => {
           const isInline = document.documentElement.getAttribute('data-ztu-time-format') !== 'stacked';
-          modeBtn.textContent = isInline ? 'Час: 08:30' : 'Час: 08/30';
+          modeBtn.setAttribute('aria-label', isInline ? 'Формат часу: 08:30 (перемкнути на 08/30)' : 'Формат часу: 08/30 (перемкнути на 08:30)');
           modeBtn.title = isInline
-            ? 'Перемкнути час у стовпчик (08 / 30)'
-            : 'Перемкнути час в один рядок (08:30)';
+            ? 'Час: 08:30 — натисніть, щоб перемкнути у стовпчик (08/30)'
+            : 'Час: 08/30 — натисніть, щоб перемкнути в рядок (08:30)';
           modeBtn.setAttribute('aria-pressed', String(isInline));
         };
         syncModeBtn();
@@ -676,7 +677,7 @@
           P.save({ uiPrefs: { ...(prefs.uiPrefs || {}), timeFormat: next } });
         });
         document.addEventListener('ztu:prefs-changed', syncModeBtn);
-        if (tableList) nav.insertBefore(modeBtn, tableList);
+        if (tableList) tableList.prepend(modeBtn);
         else nav.appendChild(modeBtn);
       }
     }
