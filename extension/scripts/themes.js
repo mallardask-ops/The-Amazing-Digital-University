@@ -1,0 +1,842 @@
+(() => {
+  const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+
+  const normalizeHex = (hex, fallback = '#224A98') => {
+    if (typeof hex !== 'string') return fallback;
+    let h = hex.trim();
+    if (!h.startsWith('#')) h = '#' + h;
+    if (/^#[0-9a-fA-F]{3}$/.test(h)) {
+      h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3];
+    }
+    return /^#[0-9a-fA-F]{6}$/.test(h) ? h.toUpperCase() : fallback;
+  };
+
+  const hexToRgb = (hex) => {
+    const h = normalizeHex(hex);
+    return {
+      r: parseInt(h.slice(1, 3), 16),
+      g: parseInt(h.slice(3, 5), 16),
+      b: parseInt(h.slice(5, 7), 16)
+    };
+  };
+
+  const rgbToHex = (r, g, b) =>
+    '#' + [r, g, b].map((v) => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+
+  const rgba = (hex, alpha) => {
+    const { r, g, b } = hexToRgb(hex);
+    return `rgba(${r}, ${g}, ${b}, ${clamp(alpha, 0, 1)})`;
+  };
+
+  const mix = (hexA, hexB, weightB = 0.5) => {
+    const a = hexToRgb(hexA);
+    const b = hexToRgb(hexB);
+    const w = clamp(weightB, 0, 1);
+    return rgbToHex(
+      a.r + (b.r - a.r) * w,
+      a.g + (b.g - a.g) * w,
+      a.b + (b.b - a.b) * w
+    );
+  };
+
+  const luminance = (hex) => {
+    const { r, g, b } = hexToRgb(hex);
+    const lin = [r, g, b].map((c) => {
+      const s = c / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  };
+
+  const contrastRatio = (hexA, hexB) => {
+    const l1 = luminance(hexA);
+    const l2 = luminance(hexB);
+    const bright = Math.max(l1, l2);
+    const dark = Math.min(l1, l2);
+    return (bright + 0.05) / (dark + 0.05);
+  };
+
+  const isColorDark = (hex) => luminance(hex) < 0.36;
+
+  const bestTextOn = (bgHex) => {
+    const cWhite = contrastRatio(bgHex, '#FFFFFF');
+    const cDark = contrastRatio(bgHex, '#141D2E');
+    return cWhite >= cDark ? '#FFFFFF' : '#141D2E';
+  };
+
+  const hslToHex = (h, s, l) => {
+    const ss = clamp(s, 0, 100) / 100;
+    const ll = clamp(l, 0, 100) / 100;
+    const k = (n) => (n + h / 30) % 12;
+    const a = ss * Math.min(ll, 1 - ll);
+    const f = (n) => ll - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    return rgbToHex(f(0) * 255, f(8) * 255, f(4) * 255);
+  };
+
+  const FONTS = {
+    montserrat: {
+      id: 'montserrat',
+      name: 'Montserrat (Стандарт)',
+      stack: '"Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      href: 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap'
+    },
+    nunito: {
+      id: 'nunito',
+      name: 'Nunito (М’який аніме)',
+      stack: '"Nunito", "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif',
+      href: 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap'
+    },
+    comfortaa: {
+      id: 'comfortaa',
+      name: 'Comfortaa (Округлий)',
+      stack: '"Comfortaa", "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif',
+      href: 'https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;500;600;700&display=swap'
+    },
+    jetbrains: {
+      id: 'jetbrains',
+      name: 'JetBrains Mono (Кібер)',
+      stack: '"JetBrains Mono", "Consolas", monospace',
+      href: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap'
+    },
+    system: {
+      id: 'system',
+      name: 'Системний шрифт',
+      stack: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      href: ''
+    }
+  };
+
+  const PRESETS = [
+    // --- CLASSIC PRESETS ---
+    {
+      id: 'light',
+      name: 'Політехніка Світла',
+      category: 'classic',
+      mode: 'light',
+      fx: 'none',
+      glow: 'none',
+      glass: 0,
+      radius: 12,
+      font: 'montserrat',
+      bgGradient: '',
+      colors: {
+        canvas: '#F4F6FA',
+        surface: '#FFFFFF',
+        sidebarBg: '#162E63',
+        accent: '#224A98',
+        secondary: '#EE781C',
+        ink: '#141D2E',
+        inkSecondary: '#4B5870',
+        border: '#D8E0EC',
+        success: '#4CAD3B',
+        danger: '#E53E23'
+      }
+    },
+    {
+      id: 'dark',
+      name: 'Політехніка Темна',
+      category: 'classic',
+      mode: 'dark',
+      fx: 'none',
+      glow: 'none',
+      glass: 0,
+      radius: 12,
+      font: 'montserrat',
+      bgGradient: '',
+      colors: {
+        canvas: '#0E1420',
+        surface: '#151E30',
+        sidebarBg: '#0B1220',
+        accent: '#7FA7FF',
+        secondary: '#F59445',
+        ink: '#EEF2F9',
+        inkSecondary: '#BAC6DA',
+        border: '#25334F',
+        success: '#6FD060',
+        danger: '#FF7966'
+      }
+    },
+    {
+      id: 'system',
+      name: 'Системна (Авто)',
+      category: 'classic',
+      mode: 'system',
+      fx: 'none',
+      glow: 'none',
+      glass: 0,
+      radius: 12,
+      font: 'montserrat',
+      bgGradient: '',
+      colors: {
+        canvas: '#F4F6FA',
+        surface: '#FFFFFF',
+        sidebarBg: '#162E63',
+        accent: '#224A98',
+        secondary: '#EE781C',
+        ink: '#141D2E',
+        inkSecondary: '#4B5870',
+        border: '#D8E0EC',
+        success: '#4CAD3B',
+        danger: '#E53E23'
+      }
+    },
+    {
+      id: 'oled',
+      name: 'AMOLED Чорна',
+      category: 'classic',
+      mode: 'dark',
+      fx: 'none',
+      glow: 'subtle',
+      glass: 0,
+      radius: 12,
+      font: 'montserrat',
+      bgGradient: '',
+      colors: {
+        canvas: '#000000',
+        surface: '#0C0E14',
+        sidebarBg: '#050609',
+        accent: '#5B9BFF',
+        secondary: '#FF9E44',
+        ink: '#F5F7FA',
+        inkSecondary: '#A8B3C5',
+        border: '#1E2430',
+        success: '#4ADE80',
+        danger: '#FB7185'
+      }
+    },
+    {
+      id: 'nord',
+      name: 'Nord Frost',
+      category: 'classic',
+      mode: 'dark',
+      fx: 'snow',
+      glow: 'none',
+      glass: 4,
+      radius: 12,
+      font: 'montserrat',
+      bgGradient: 'radial-gradient(circle at 85% 10%, rgba(136,192,208,0.12), transparent 45%)',
+      colors: {
+        canvas: '#242933',
+        surface: '#2E3440',
+        sidebarBg: '#1E222A',
+        accent: '#88C0D0',
+        secondary: '#EBCB8B',
+        ink: '#ECEFF4',
+        inkSecondary: '#B8C2D4',
+        border: '#3B4252',
+        success: '#A3BE8C',
+        danger: '#BF616A'
+      }
+    },
+    {
+      id: 'catppuccin',
+      name: 'Catppuccin Mocha',
+      category: 'classic',
+      mode: 'dark',
+      fx: 'none',
+      glow: 'subtle',
+      glass: 4,
+      radius: 14,
+      font: 'nunito',
+      bgGradient: 'radial-gradient(circle at 80% 0%, rgba(203,166,247,0.12), transparent 50%)',
+      colors: {
+        canvas: '#181825',
+        surface: '#1E1E2E',
+        sidebarBg: '#11111B',
+        accent: '#CBA6F7',
+        secondary: '#FAB387',
+        ink: '#CDD6F4',
+        inkSecondary: '#A6ADC8',
+        border: '#313244',
+        success: '#A6E3A1',
+        danger: '#F38BA8'
+      }
+    },
+    {
+      id: 'dracula',
+      name: 'Dracula',
+      category: 'classic',
+      mode: 'dark',
+      fx: 'none',
+      glow: 'subtle',
+      glass: 0,
+      radius: 12,
+      font: 'montserrat',
+      bgGradient: '',
+      colors: {
+        canvas: '#21222C',
+        surface: '#282A36',
+        sidebarBg: '#191A21',
+        accent: '#BD93F9',
+        secondary: '#FF79C6',
+        ink: '#F8F8F2',
+        inkSecondary: '#B8C0E0',
+        border: '#44475A',
+        success: '#50FA7B',
+        danger: '#FF5555'
+      }
+    },
+    {
+      id: 'emerald',
+      name: 'Смарагдовий ліс',
+      category: 'classic',
+      mode: 'dark',
+      fx: 'none',
+      glow: 'subtle',
+      glass: 4,
+      radius: 12,
+      font: 'montserrat',
+      bgGradient: 'radial-gradient(circle at 90% 10%, rgba(52,211,153,0.11), transparent 45%)',
+      colors: {
+        canvas: '#0A1412',
+        surface: '#11201C',
+        sidebarBg: '#07100E',
+        accent: '#34D399',
+        secondary: '#FBBF24',
+        ink: '#ECFDF5',
+        inkSecondary: '#A7C7BC',
+        border: '#1E3831',
+        success: '#4ADE80',
+        danger: '#F87171'
+      }
+    },
+
+    // --- ANIME PRESETS ---
+    {
+      id: 'sakura-light',
+      name: 'Сакура (Світла)',
+      category: 'anime',
+      mode: 'light',
+      fx: 'sakura',
+      glow: 'subtle',
+      glass: 8,
+      radius: 16,
+      font: 'nunito',
+      bgGradient: 'radial-gradient(circle at 15% 15%, rgba(255,183,206,0.38), transparent 48%), radial-gradient(circle at 88% 82%, rgba(255,214,229,0.45), transparent 52%)',
+      colors: {
+        canvas: '#FFF5F8',
+        surface: '#FFFFFF',
+        sidebarBg: '#5C223B',
+        accent: '#E0487B',
+        secondary: '#FF9A5C',
+        ink: '#2D1623',
+        inkSecondary: '#734B60',
+        border: '#F3D0DE',
+        success: '#2EA66F',
+        danger: '#E5485B'
+      }
+    },
+    {
+      id: 'sakura-night',
+      name: 'Нічна Сакура',
+      category: 'anime',
+      mode: 'dark',
+      fx: 'sakura',
+      glow: 'vibrant',
+      glass: 10,
+      radius: 16,
+      font: 'nunito',
+      bgGradient: 'radial-gradient(circle at 20% 10%, rgba(255,126,179,0.18), transparent 46%), radial-gradient(circle at 85% 90%, rgba(167,139,250,0.18), transparent 52%)',
+      colors: {
+        canvas: '#161020',
+        surface: '#21182F',
+        sidebarBg: '#120B1B',
+        accent: '#FF7EB3',
+        secondary: '#C084FC',
+        ink: '#FDF2F8',
+        inkSecondary: '#D4B8CE',
+        border: '#3A2A52',
+        success: '#6EE7B7',
+        danger: '#FB7185'
+      }
+    },
+    {
+      id: 'cyber-tokyo',
+      name: 'Неоновий Токіо',
+      category: 'anime',
+      mode: 'dark',
+      fx: 'rain',
+      glow: 'vibrant',
+      glass: 8,
+      radius: 10,
+      font: 'jetbrains',
+      bgGradient: 'radial-gradient(circle at 85% 12%, rgba(255,42,133,0.18), transparent 44%), radial-gradient(circle at 12% 85%, rgba(0,240,255,0.14), transparent 48%)',
+      colors: {
+        canvas: '#0B0914',
+        surface: '#141126',
+        sidebarBg: '#090711',
+        accent: '#00E5FF',
+        secondary: '#FF2A85',
+        ink: '#F4F7FF',
+        inkSecondary: '#AEB8D9',
+        border: '#2B2450',
+        success: '#39FF88',
+        danger: '#FF3864'
+      }
+    },
+    {
+      id: 'evangelion',
+      name: 'EVA-01 (Євангеліон)',
+      category: 'anime',
+      mode: 'dark',
+      fx: 'stars',
+      glow: 'vibrant',
+      glass: 4,
+      radius: 8,
+      font: 'jetbrains',
+      bgGradient: 'radial-gradient(circle at 88% 15%, rgba(124,58,237,0.22), transparent 46%), radial-gradient(circle at 15% 88%, rgba(132,255,58,0.11), transparent 45%)',
+      colors: {
+        canvas: '#120C1E',
+        surface: '#1C142E',
+        sidebarBg: '#0D0817',
+        accent: '#84FF3A',
+        secondary: '#FF7A00',
+        ink: '#F3EEFF',
+        inkSecondary: '#BEB0DC',
+        border: '#362659',
+        success: '#84FF3A',
+        danger: '#FF4757'
+      }
+    },
+    {
+      id: 'miku',
+      name: 'Hatsune Miku',
+      category: 'anime',
+      mode: 'dark',
+      fx: 'stars',
+      glow: 'vibrant',
+      glass: 8,
+      radius: 14,
+      font: 'nunito',
+      bgGradient: 'radial-gradient(circle at 82% 14%, rgba(57,197,187,0.2), transparent 48%), radial-gradient(circle at 15% 88%, rgba(255,92,168,0.15), transparent 46%)',
+      colors: {
+        canvas: '#0D171C',
+        surface: '#14232A',
+        sidebarBg: '#091115',
+        accent: '#39C5BB',
+        secondary: '#FF5CA8',
+        ink: '#EEFCFB',
+        inkSecondary: '#A8CED1',
+        border: '#223D47',
+        success: '#4ADE80',
+        danger: '#FF5C8D'
+      }
+    },
+    {
+      id: 'ghibli',
+      name: 'Ghibli Ліс',
+      category: 'anime',
+      mode: 'light',
+      fx: 'fireflies',
+      glow: 'subtle',
+      glass: 4,
+      radius: 14,
+      font: 'nunito',
+      bgGradient: 'radial-gradient(circle at 85% 15%, rgba(167,201,147,0.32), transparent 50%), radial-gradient(circle at 10% 85%, rgba(242,204,143,0.28), transparent 48%)',
+      colors: {
+        canvas: '#F6F3EA',
+        surface: '#FFFDF8',
+        sidebarBg: '#2B463C',
+        accent: '#3E7B5E',
+        secondary: '#D97742',
+        ink: '#1F2B24',
+        inkSecondary: '#58695E',
+        border: '#DDD5C4',
+        success: '#3E8E5A',
+        danger: '#D14949'
+      }
+    },
+    {
+      id: 'your-name',
+      name: 'Твоє Ім’я (Сутінки)',
+      category: 'anime',
+      mode: 'dark',
+      fx: 'aurora',
+      glow: 'vibrant',
+      glass: 10,
+      radius: 16,
+      font: 'nunito',
+      bgGradient: 'linear-gradient(155deg, rgba(30,41,82,0.55) 0%, rgba(17,24,48,0.4) 55%, rgba(244,114,182,0.16) 100%)',
+      colors: {
+        canvas: '#10162B',
+        surface: '#192240',
+        sidebarBg: '#0C1022',
+        accent: '#7DD3FC',
+        secondary: '#FB7185',
+        ink: '#F3F7FF',
+        inkSecondary: '#B5C5E6',
+        border: '#2B3A67',
+        success: '#6EE7B7',
+        danger: '#FB7185'
+      }
+    },
+    {
+      id: 'akatsuki',
+      name: 'Акацукі (Crimson)',
+      category: 'anime',
+      mode: 'dark',
+      fx: 'stars',
+      glow: 'vibrant',
+      glass: 4,
+      radius: 10,
+      font: 'montserrat',
+      bgGradient: 'radial-gradient(circle at 86% 12%, rgba(230,57,70,0.22), transparent 48%)',
+      colors: {
+        canvas: '#0D0B0E',
+        surface: '#171319',
+        sidebarBg: '#09070A',
+        accent: '#EF4444',
+        secondary: '#F59E0B',
+        ink: '#F7F3F5',
+        inkSecondary: '#C2B3BA',
+        border: '#33232B',
+        success: '#4ADE80',
+        danger: '#FF4D6D'
+      }
+    }
+  ];
+
+  const PRESET_MAP = Object.fromEntries(PRESETS.map((p) => [p.id, p]));
+
+  const getPreset = (id) => PRESET_MAP[id] || PRESET_MAP.light;
+
+  const resolveEffectivePreset = (presetId) => {
+    if (presetId === 'system') {
+      const dark = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      return dark ? PRESET_MAP.dark : PRESET_MAP.light;
+    }
+    return getPreset(presetId);
+  };
+
+  const buildActiveConfig = (prefs) => {
+    const presetId = prefs?.theme || 'light';
+    const base = resolveEffectivePreset(presetId);
+    const custom = prefs?.customTheme && typeof prefs.customTheme === 'object' ? prefs.customTheme : null;
+    const uiPrefs = prefs?.uiPrefs && typeof prefs.uiPrefs === 'object' ? prefs.uiPrefs : {};
+    const useCustom = Boolean(custom && custom.enabled);
+
+    const colors = { ...base.colors };
+    if (useCustom && custom.colors) {
+      Object.keys(colors).forEach((k) => {
+        if (custom.colors[k]) colors[k] = normalizeHex(custom.colors[k], colors[k]);
+      });
+    }
+
+    const fx = useCustom && typeof custom.fx === 'string' ? custom.fx : (prefs?.fxOverride ?? base.fx ?? 'none');
+    const fxSpeed = useCustom && typeof custom.fxSpeed === 'number'
+      ? clamp(custom.fxSpeed, 0.2, 3.0)
+      : (typeof uiPrefs.fxSpeed === 'number' ? clamp(uiPrefs.fxSpeed, 0.2, 3.0) : 1.0);
+    const fxDensity = useCustom && typeof custom.fxDensity === 'number'
+      ? clamp(custom.fxDensity, 20, 200)
+      : (typeof uiPrefs.fxDensity === 'number' ? clamp(uiPrefs.fxDensity, 20, 200) : 100);
+    const glow = useCustom && typeof custom.glow === 'string' ? custom.glow : (base.glow || 'none');
+    const defaultNeon = glow === 'vibrant' ? 75 : (glow === 'subtle' ? 35 : 0);
+    const neonIntensity = useCustom && typeof custom.neonIntensity === 'number'
+      ? clamp(custom.neonIntensity, 0, 100)
+      : defaultNeon;
+    const glass = useCustom && typeof custom.glass === 'number' ? clamp(custom.glass, 0, 20) : (base.glass || 0);
+    const radius = useCustom && typeof custom.radius === 'number' ? clamp(custom.radius, 4, 20) : (base.radius || 12);
+    const contentWidth = useCustom && typeof custom.contentWidth === 'number'
+      ? clamp(custom.contentWidth, 0, 2600)
+      : (typeof uiPrefs.contentWidth === 'number' ? clamp(uiPrefs.contentWidth, 0, 2600) : 0);
+    const fontScale = useCustom && typeof custom.fontScale === 'number'
+      ? clamp(custom.fontScale, 90, 115)
+      : (typeof uiPrefs.fontScale === 'number' ? clamp(uiPrefs.fontScale, 90, 115) : 100);
+    const font = useCustom && FONTS[custom.font] ? custom.font : (base.font || 'montserrat');
+    const bgImage = useCustom && typeof custom.bgImage === 'string' ? custom.bgImage.trim() : '';
+    const bgDim = useCustom && typeof custom.bgDim === 'number' ? clamp(custom.bgDim, 10, 95) : 65;
+    const bgGradient = bgImage ? '' : (useCustom && custom.bgGradient === '' ? '' : (base.bgGradient || ''));
+
+    const dark = isColorDark(colors.canvas);
+
+    return {
+      presetId,
+      isCustom: useCustom,
+      mode: dark ? 'dark' : 'light',
+      colors,
+      fx,
+      fxSpeed,
+      fxDensity,
+      glow: neonIntensity >= 60 ? 'vibrant' : (neonIntensity > 0 ? 'subtle' : 'none'),
+      neonIntensity,
+      glass,
+      radius,
+      contentWidth,
+      fontScale,
+      font,
+      bgImage,
+      bgDim,
+      bgGradient
+    };
+  };
+
+  const THEME_PAIRS = {
+    'sakura-night': 'sakura-light',
+    'sakura-light': 'sakura-night',
+    dark: 'light',
+    light: 'dark'
+  };
+
+  const computeTogglePatch = (prefs) => {
+    const active = buildActiveConfig(prefs);
+    const currentSnapshot = {
+      theme: prefs?.theme || active.presetId || 'light',
+      customTheme: prefs?.customTheme?.enabled ? prefs.customTheme : null
+    };
+
+    if (active.mode === 'dark') {
+      const savedLight = prefs?.lastLightState;
+      const fallbackLight = THEME_PAIRS[currentSnapshot.theme] && getPreset(THEME_PAIRS[currentSnapshot.theme]).mode === 'light'
+        ? THEME_PAIRS[currentSnapshot.theme]
+        : 'light';
+      return {
+        theme: savedLight?.theme || fallbackLight,
+        customTheme: savedLight ? (savedLight.customTheme || null) : null,
+        fxOverride: null,
+        lastDarkState: currentSnapshot
+      };
+    }
+
+    const savedDark = prefs?.lastDarkState;
+    const fallbackDark = THEME_PAIRS[currentSnapshot.theme] && getPreset(THEME_PAIRS[currentSnapshot.theme]).mode === 'dark'
+      ? THEME_PAIRS[currentSnapshot.theme]
+      : 'dark';
+    return {
+      theme: savedDark?.theme || fallbackDark,
+      customTheme: savedDark ? (savedDark.customTheme || null) : null,
+      fxOverride: null,
+      lastLightState: currentSnapshot
+    };
+  };
+
+  const deriveCssVars = (config) => {
+    const c = config.colors;
+    const dark = config.mode === 'dark';
+
+    const accent = normalizeHex(c.accent, '#224A98');
+    const secondary = normalizeHex(c.secondary, '#EE781C');
+    const canvas = normalizeHex(c.canvas, dark ? '#0E1420' : '#F4F6FA');
+    const surface = normalizeHex(c.surface, dark ? '#151E30' : '#FFFFFF');
+    const sidebarBg = normalizeHex(c.sidebarBg, dark ? '#0B1220' : '#162E63');
+    const ink = normalizeHex(c.ink, dark ? '#EEF2F9' : '#141D2E');
+    const inkSecondary = normalizeHex(c.inkSecondary, dark ? '#BAC6DA' : '#4B5870');
+    const border = normalizeHex(c.border, dark ? '#25334F' : '#D8E0EC');
+    const success = normalizeHex(c.success, dark ? '#6FD060' : '#4CAD3B');
+    const danger = normalizeHex(c.danger, dark ? '#FF7966' : '#E53E23');
+
+    const surfaceSubtle = dark ? mix(surface, '#FFFFFF', 0.055) : mix(surface, canvas, 0.55);
+    const surfaceHover = dark ? mix(surface, '#FFFFFF', 0.11) : mix(surface, accent, 0.08);
+
+    const accentDeep = dark
+      ? (contrastRatio(accent, '#FFFFFF') >= 4.2 ? accent : mix(accent, '#000000', 0.35))
+      : mix(accent, '#000000', 0.18);
+    const accentHover = mix(accentDeep, dark ? '#FFFFFF' : '#000000', 0.14);
+    const accentSoft = dark ? rgba(accent, 0.15) : mix('#FFFFFF', accent, 0.11);
+    const accentRing = rgba(accent, dark ? 0.34 : 0.24);
+    const onAccent = bestTextOn(accentDeep);
+
+    const secondaryInk = dark ? secondary : mix(secondary, '#000000', 0.22);
+    const secondaryBorder = dark ? secondary : mix(secondary, '#000000', 0.16);
+    const secondarySoft = dark ? rgba(secondary, 0.16) : mix('#FFFFFF', secondary, 0.12);
+
+    const successInk = dark ? success : mix(success, '#000000', 0.38);
+    const successSoft = dark ? rgba(success, 0.15) : mix('#FFFFFF', success, 0.12);
+
+    const dangerInk = dark ? danger : mix(danger, '#000000', 0.22);
+    const dangerSoft = dark ? rgba(danger, 0.16) : mix('#FFFFFF', danger, 0.11);
+
+    const sidebarDark = isColorDark(sidebarBg);
+    const sidebarInk = sidebarDark ? '#FFFFFF' : '#141D2E';
+    const sidebarMuted = sidebarDark ? mix('#FFFFFF', sidebarBg, 0.26) : mix('#141D2E', sidebarBg, 0.36);
+    const sidebarSurface = sidebarDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(20, 29, 46, 0.06)';
+    const sidebarHover = sidebarDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(20, 29, 46, 0.10)';
+    const sidebarActiveBg = sidebarDark ? rgba(accent, 0.22) : rgba(accent, 0.16);
+    const sidebarDivider = sidebarDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(20, 29, 46, 0.12)';
+
+    const borderControl = dark ? mix(border, '#FFFFFF', 0.28) : mix(border, '#141D2E', 0.35);
+
+    const glassAlpha = config.glass > 0
+      ? (config.bgImage ? clamp(0.88 - config.glass * 0.018, 0.56, 0.88) : clamp(0.96 - config.glass * 0.012, 0.72, 0.96))
+      : 1;
+    const surfaceRendered = config.glass > 0 || config.bgImage ? rgba(surface, glassAlpha) : surface;
+    const sidebarRendered = config.glass > 0 && config.bgImage ? rgba(sidebarBg, 0.86) : sidebarBg;
+
+    const rPanel = clamp(config.radius || 12, 4, 20);
+    const rControl = Math.max(4, Math.round(rPanel * 0.67));
+    const rTag = Math.max(4, Math.round(rPanel * 0.5));
+
+    const neon = clamp((config.neonIntensity ?? 0) / 100, 0, 1);
+    const glowShadow = neon > 0
+      ? `0 0 0 1px ${rgba(accent, 0.14 + neon * 0.42)}, 0 0 ${Math.round(10 + neon * 26)}px -4px ${rgba(accent, 0.14 + neon * 0.44)}, 0 0 ${Math.round(6 + neon * 18)}px -6px ${rgba(secondary, neon * 0.34)}`
+      : 'none';
+    const neonActiveGlow = neon > 0
+      ? `0 0 ${Math.round(8 + neon * 18)}px ${rgba(accent, 0.22 + neon * 0.45)}`
+      : 'none';
+    const neonTextGlow = neon >= 0.35
+      ? `0 0 ${Math.round(6 + neon * 12)}px ${rgba(accent, 0.2 + neon * 0.45)}`
+      : 'none';
+
+    const contentMaxWidth = config.contentWidth && config.contentWidth >= 1000
+      ? `${config.contentWidth}px`
+      : '1360px';
+
+    const fontObj = FONTS[config.font] || FONTS.montserrat;
+
+    return {
+      '--ztu-blue': accent,
+      '--ztu-blue-deep': accentDeep,
+      '--ztu-blue-hover': accentHover,
+      '--ztu-blue-soft': accentSoft,
+      '--ztu-blue-ring': accentRing,
+      '--ztu-on-accent': onAccent,
+
+      '--ztu-orange': secondary,
+      '--ztu-orange-border': secondaryBorder,
+      '--ztu-orange-ink': secondaryInk,
+      '--ztu-orange-soft': secondarySoft,
+
+      '--ztu-green': success,
+      '--ztu-green-ink': successInk,
+      '--ztu-green-soft': successSoft,
+
+      '--ztu-red': danger,
+      '--ztu-red-ink': dangerInk,
+      '--ztu-red-soft': dangerSoft,
+
+      '--ztu-canvas': canvas,
+      '--ztu-surface': surfaceRendered,
+      '--ztu-surface-solid': surface,
+      '--ztu-surface-subtle': surfaceSubtle,
+      '--ztu-surface-hover': surfaceHover,
+
+      '--ztu-sidebar-bg': sidebarRendered,
+      '--ztu-sidebar-bg-solid': sidebarBg,
+      '--ztu-sidebar-surface': sidebarSurface,
+      '--ztu-sidebar-hover': sidebarHover,
+      '--ztu-sidebar-active-bg': sidebarActiveBg,
+      '--ztu-sidebar-ink': sidebarInk,
+      '--ztu-sidebar-muted': sidebarMuted,
+      '--ztu-sidebar-divider': sidebarDivider,
+
+      '--ztu-ink': ink,
+      '--ztu-ink-secondary': inkSecondary,
+      '--ztu-border': border,
+      '--ztu-border-control': borderControl,
+
+      '--ztu-radius-panel': `${rPanel}px`,
+      '--ztu-radius-control': `${rControl}px`,
+      '--ztu-radius-tag': `${rTag}px`,
+      '--ztu-glass-blur': `${config.glass || 0}px`,
+      '--ztu-card-glow': glowShadow,
+      '--ztu-neon-active-glow': neonActiveGlow,
+      '--ztu-neon-text-glow': neonTextGlow,
+      '--ztu-neon-intensity': String(neon.toFixed(2)),
+      '--ztu-content-max-width': config.contentWidth === 2600 ? '100%' : contentMaxWidth,
+      '--ztu-font-scale': `${clamp(config.fontScale || 100, 90, 115)}%`,
+      '--ztu-font': fontObj.stack,
+
+      '--ztu-shadow-float': dark
+        ? '0 20px 48px -12px rgba(0, 0, 0, 0.68)'
+        : '0 16px 40px -12px rgba(20, 29, 46, 0.22), 0 4px 12px -4px rgba(20, 29, 46, 0.1)',
+      '--ztu-shadow-popover': dark
+        ? '0 10px 28px -6px rgba(0, 0, 0, 0.54)'
+        : '0 8px 24px -6px rgba(20, 29, 46, 0.16)',
+
+      // Legacy host variable remapping
+      '--strong-blue': accent,
+      '--dark-blue': accent,
+      '--primary': accentDeep,
+      '--mandarine': secondary,
+      '--magnolia': surfaceSubtle,
+      '--dark-white': canvas,
+      '--lighter-gray': surfaceSubtle,
+      '--success': success,
+      '--danger-cabinet': danger
+    };
+  };
+
+  const generateHarmoniousPalette = (dark = true) => {
+    const h = Math.floor(Math.random() * 360);
+    const secH = (h + 35 + Math.floor(Math.random() * 110)) % 360;
+    if (dark) {
+      return {
+        canvas: hslToHex(h, 28, 7),
+        surface: hslToHex(h, 26, 12),
+        sidebarBg: hslToHex(h, 32, 5),
+        accent: hslToHex(h, 85, 68),
+        secondary: hslToHex(secH, 88, 64),
+        ink: hslToHex(h, 25, 95),
+        inkSecondary: hslToHex(h, 18, 74),
+        border: hslToHex(h, 24, 22),
+        success: '#5CE08A',
+        danger: '#FF6B7A'
+      };
+    }
+    return {
+      canvas: hslToHex(h, 35, 96),
+      surface: '#FFFFFF',
+      sidebarBg: hslToHex(h, 46, 22),
+      accent: hslToHex(h, 68, 44),
+      secondary: hslToHex(secH, 76, 52),
+      ink: hslToHex(h, 30, 14),
+      inkSecondary: hslToHex(h, 18, 38),
+      border: hslToHex(h, 25, 86),
+      success: '#32965D',
+      danger: '#DC3E42'
+    };
+  };
+
+  const sanitizeCustomTheme = (raw) => {
+    if (!raw || typeof raw !== 'object') return null;
+    const base = PRESET_MAP.dark.colors;
+    const colors = {};
+    if (raw.colors && typeof raw.colors === 'object') {
+      Object.keys(base).forEach((k) => {
+        if (typeof raw.colors[k] === 'string') {
+          colors[k] = normalizeHex(raw.colors[k], base[k]);
+        }
+      });
+    }
+    const allowedFx = ['none', 'sakura', 'stars', 'rain', 'snow', 'fireflies', 'matrix', 'bubbles', 'aurora'];
+    const allowedGlow = ['none', 'subtle', 'vibrant'];
+    const bgImage = typeof raw.bgImage === 'string' && /^(https?:\/\/|data:image\/)/i.test(raw.bgImage.trim())
+      ? raw.bgImage.trim().slice(0, 2000)
+      : '';
+    const glow = allowedGlow.includes(raw.glow) ? raw.glow : 'none';
+    const fallbackNeon = glow === 'vibrant' ? 75 : (glow === 'subtle' ? 35 : 0);
+    return {
+      enabled: Boolean(raw.enabled),
+      colors,
+      fx: allowedFx.includes(raw.fx) ? raw.fx : 'none',
+      fxSpeed: clamp(Number(raw.fxSpeed) || 1.0, 0.2, 3.0),
+      fxDensity: clamp(Number(raw.fxDensity) || 100, 20, 200),
+      glow,
+      neonIntensity: typeof raw.neonIntensity === 'number' ? clamp(raw.neonIntensity, 0, 100) : fallbackNeon,
+      glass: clamp(Number(raw.glass) || 0, 0, 20),
+      radius: clamp(Number(raw.radius) || 12, 4, 20),
+      contentWidth: typeof raw.contentWidth === 'number' ? clamp(raw.contentWidth, 0, 2600) : 0,
+      fontScale: clamp(Number(raw.fontScale) || 100, 90, 115),
+      font: FONTS[raw.font] ? raw.font : 'montserrat',
+      bgImage,
+      bgDim: clamp(Number(raw.bgDim) || 65, 10, 95)
+    };
+  };
+
+  window.__ZTU_THEMES__ = {
+    PRESETS,
+    PRESET_MAP,
+    FONTS,
+    getPreset,
+    resolveEffectivePreset,
+    buildActiveConfig,
+    computeTogglePatch,
+    deriveCssVars,
+    generateHarmoniousPalette,
+    sanitizeCustomTheme,
+    contrastRatio,
+    normalizeHex,
+    rgba,
+    mix,
+    isColorDark
+  };
+})();

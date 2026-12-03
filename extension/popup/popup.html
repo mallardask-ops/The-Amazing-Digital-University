@@ -11,7 +11,7 @@
     <img src="../icons/icon48.png" width="28" height="28" alt="Логотип розширення Житомирська політехніка">
     <div class="pop-header__titles">
       <h1>Житомирська політехніка</h1>
-      <p>Кабінет здобувача</p>
+      <p>Кабінет здобувача · Студія тем</p>
     </div>
   </header>
 
@@ -27,7 +27,7 @@
     <div class="pop-row pop-row--toggle">
       <div>
         <div class="pop-label">Новий інтерфейс</div>
-        <div class="pop-hint">Застосувати стиль на cabinet.ztu.edu.ua</div>
+        <div class="pop-hint">Стиль для cabinet.ztu.edu.ua та cabinet.kai.edu.ua</div>
       </div>
       <label class="pop-switch">
         <input type="checkbox" id="toggle-enabled" checked aria-label="Увімкнути новий інтерфейс">
@@ -35,13 +35,19 @@
       </label>
     </div>
 
+    <button type="button" id="btn-open-studio" class="pop-studio-btn">
+      <span>Відкрити конструктор кольорів і шпалер</span>
+    </button>
+
     <fieldset class="pop-group">
-      <legend class="pop-label">Тема оформлення</legend>
-      <div class="pop-segment" role="radiogroup" aria-label="Тема оформлення">
-        <button type="button" class="pop-seg-btn" data-theme="light" aria-pressed="true">Світла</button>
-        <button type="button" class="pop-seg-btn" data-theme="dark" aria-pressed="false">Темна</button>
-        <button type="button" class="pop-seg-btn" data-theme="system" aria-pressed="false">Система</button>
+      <div class="pop-group__head">
+        <legend class="pop-label">Пресети тем</legend>
+        <div class="pop-cat-tabs" role="tablist">
+          <button type="button" class="pop-cat-tab" data-cat="anime" aria-selected="true">Аніме</button>
+          <button type="button" class="pop-cat-tab" data-cat="classic" aria-selected="false">Класика</button>
+        </div>
       </div>
+      <div id="pop-preset-grid" class="pop-preset-grid"></div>
     </fieldset>
 
     <fieldset class="pop-group">
@@ -55,6 +61,7 @@
     <nav class="pop-links" aria-label="Швидкі переходи">
       <a href="https://cabinet.ztu.edu.ua/student/schedule" target="_blank" rel="noopener" class="pop-link">Розклад</a>
       <a href="https://cabinet.ztu.edu.ua/student/session" target="_blank" rel="noopener" class="pop-link">Сесія</a>
+      <a href="https://cabinet.ztu.edu.ua/student/individual-plan" target="_blank" rel="noopener" class="pop-link">Інд. план</a>
       <a href="https://cabinet.ztu.edu.ua/student/fee" target="_blank" rel="noopener" class="pop-link">Оплата</a>
     </nav>
 
@@ -65,6 +72,7 @@
     <div id="pop-version" class="pop-version"></div>
   </main>
 
+  <script src="../scripts/themes.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

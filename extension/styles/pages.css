@@ -138,7 +138,7 @@ html[data-ztu-enabled="true"] .centered-message .btn-primary {
   gap: 6px;
   background-color: var(--ztu-blue-deep) !important;
   border: 1px solid var(--ztu-blue-deep) !important;
-  color: #FFFFFF !important;
+  color: var(--ztu-on-accent, #FFFFFF) !important;
   border-radius: var(--ztu-radius-control) !important;
   font-weight: 600 !important;
   min-height: 40px;
@@ -151,8 +151,8 @@ html[data-ztu-enabled="true"] .site-content .btn-primary:hover,
 html[data-ztu-enabled="true"] .site-content .btn-strong-blue:hover,
 html[data-ztu-enabled="true"] .site-content .btn-mandarine:hover,
 html[data-ztu-enabled="true"] .centered-message .btn-primary:hover {
-  background-color: #122E68 !important;
-  border-color: #122E68 !important;
+  background-color: var(--ztu-blue-hover, var(--ztu-blue)) !important;
+  border-color: var(--ztu-blue-hover, var(--ztu-blue)) !important;
 }
 
 /* Krajee fileinput joined corners (Financial Documents) */
@@ -383,6 +383,19 @@ html[data-ztu-enabled="true"] .personal-info input[type="submit"] {
 /* --------------------------------------------------------------------------
    3. SCHEDULE (/student/schedule): Full-Width Scannable Weekly Grid
    -------------------------------------------------------------------------- */
+html[data-ztu-enabled="true"] #schedule,
+html[data-ztu-enabled="true"] #schedule > *,
+html[data-ztu-enabled="true"] #schedule .container,
+html[data-ztu-enabled="true"] #schedule .container-lg,
+html[data-ztu-enabled="true"] #schedule .container-xl,
+html[data-ztu-enabled="true"] #schedule .container-xxl,
+html[data-ztu-enabled="true"] #schedule .tab-content,
+html[data-ztu-enabled="true"] #schedule .schedule-wrapper,
+html[data-ztu-enabled="true"] #schedule .schedule-week-pane {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
 html[data-ztu-enabled="true"] #schedule .nav-container {
   display: flex !important;
   align-items: center !important;
@@ -747,13 +760,14 @@ html[data-ztu-enabled="true"] #schedule .grid-header-row .grid-cell.bg-strong-bl
 html[data-ztu-enabled="true"] #schedule .grid-header-row .grid-cell.active,
 html[data-ztu-enabled="true"] #schedule .grid-header-row .grid-cell.current-day {
   background-color: var(--ztu-blue-deep) !important;
-  color: #FFFFFF !important;
+  color: var(--ztu-on-accent, #FFFFFF) !important;
   box-shadow: inset 0 -3px 0 var(--ztu-orange) !important;
 }
 
 html[data-ztu-enabled="true"] #schedule .grid-header-row .grid-cell.bg-strong-blue span,
 html[data-ztu-enabled="true"] #schedule .grid-header-row .grid-cell.current-day span {
-  color: #D9E5FA !important;
+  color: var(--ztu-on-accent, #FFFFFF) !important;
+  opacity: 0.86;
 }
 
 html[data-ztu-enabled="true"] #schedule .grid-row > .grid-cell {
@@ -762,7 +776,7 @@ html[data-ztu-enabled="true"] #schedule .grid-row > .grid-cell {
   border-left: 1px solid var(--ztu-border) !important;
   border-top: none !important;
   border-bottom: none !important;
-  padding: 5px !important;
+  padding: 7px !important;
   background: transparent !important;
 }
 
@@ -911,7 +925,7 @@ html[data-ztu-enabled="true"] .ztu-injected-head .semester-button {
 
 html[data-ztu-enabled="true"] .session-block .semester-button:hover,
 html[data-ztu-enabled="true"] .ztu-injected-head .semester-button:hover {
-  background-color: #122E68 !important;
+  background-color: var(--ztu-blue-hover, var(--ztu-blue)) !important;
 }
 
 html[data-ztu-enabled="true"] .session-block.h-100,
@@ -1903,6 +1917,12 @@ html[data-ztu-enabled="true"] .inp-student .inp-schedule__chip--source {
   border-color: var(--ztu-green) !important;
 }
 
+html[data-ztu-enabled="true"] .inp-student .inp-schedule__chip--source[data-ztu-empty-schedule="true"] {
+  background: var(--ztu-orange-soft) !important;
+  color: var(--ztu-orange-ink) !important;
+  border-color: var(--ztu-orange-border) !important;
+}
+
 html[data-ztu-enabled="true"] .inp-student .inp-year__title,
 html[data-ztu-enabled="true"] .inp-student .inp-semester__title,
 html[data-ztu-enabled="true"] .inp-student .inp-schedule__title {
@@ -1914,18 +1934,6 @@ html[data-ztu-enabled="true"] .inp-student .inp-schedule__empty,
 html[data-ztu-enabled="true"] .inp-student .inp-schedule__flow,
 html[data-ztu-enabled="true"] .inp-student .inp-year__hint {
   color: var(--ztu-ink-secondary) !important;
-}
-
-html[data-ztu-enabled="true"] .inp-student tr.inp-block-row td,
-html[data-ztu-enabled="true"] .inp-student tr.inp-total-row td {
-  background: var(--ztu-surface-subtle) !important;
-  color: var(--ztu-ink) !important;
-  font-weight: 700 !important;
-}
-
-html[data-ztu-enabled="true"] .inp-student tr.inp-row--fail td {
-  background: var(--ztu-red-soft) !important;
-  color: var(--ztu-red-ink) !important;
 }
 
 html[data-ztu-enabled="true"] .inp-student dl dt {
@@ -1948,6 +1956,17 @@ html[data-ztu-enabled="true"] .inp-student dl dd {
   margin-bottom: 18px;
 }
 
+html[data-ztu-enabled="true"] .inp-student .inp-table-wrap {
+  overflow-x: auto !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student .inp-table-wrap .ztu-table-scroll {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  margin-bottom: 0 !important;
+}
+
 html[data-ztu-enabled="true"] .inp-student table {
   width: 100% !important;
   min-width: 780px;
@@ -1959,8 +1978,8 @@ html[data-ztu-enabled="true"] .inp-student table {
 
 html[data-ztu-enabled="true"] .inp-student table thead th {
   background: var(--ztu-sidebar-bg) !important;
-  color: #FFFFFF !important;
-  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: var(--ztu-sidebar-ink, #FFFFFF) !important;
+  border-color: var(--ztu-sidebar-divider, rgba(255, 255, 255, 0.16)) !important;
   font-weight: 600 !important;
   font-size: 0.78125rem !important;
   padding: 9px 8px !important;
@@ -1976,6 +1995,57 @@ html[data-ztu-enabled="true"] .inp-student table tbody td {
 
 html[data-ztu-enabled="true"] .inp-student table tbody tr:nth-child(even) td {
   background: var(--ztu-surface-subtle) !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student table tbody tr:hover td {
+  background: var(--ztu-surface-hover) !important;
+}
+
+/* Higher specificity so block/total/fail rows are never overridden by zebra striping */
+html[data-ztu-enabled="true"] .inp-student table tbody tr.inp-block-row td,
+html[data-ztu-enabled="true"] .inp-student table tbody tr.inp-total-row td {
+  background: var(--ztu-surface-subtle) !important;
+  color: var(--ztu-ink) !important;
+  font-weight: 700 !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student table tbody tr.inp-row--fail td {
+  background: var(--ztu-red-soft) !important;
+  color: var(--ztu-red-ink) !important;
+}
+
+/* Fix unreadable dark-gray muted grade labels (e.g. "(Задовільно)", "(Добре)") in dark & custom themes */
+html[data-ztu-enabled="true"] .inp-student table tbody td :is(small, .text-muted, .inp-grade-word, .inp-grade__word, .inp-mark-word, .inp-grade-label, .inp-empty, .muted) {
+  color: var(--ztu-ink-secondary) !important;
+  opacity: 0.95 !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student table tbody td [data-ztu-grade-word="true"] {
+  color: var(--ztu-ink-secondary) !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student table tbody td [data-ztu-grade-tier="high"] {
+  color: var(--ztu-green-ink) !important;
+  font-weight: 700 !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student table tbody td [data-ztu-grade-tier="good"] {
+  color: var(--ztu-blue) !important;
+  font-weight: 700 !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student table tbody td [data-ztu-grade-tier="mid"] {
+  color: var(--ztu-orange-ink) !important;
+  font-weight: 700 !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student table tbody td [data-ztu-grade-tier="fail"] {
+  color: var(--ztu-red-ink) !important;
+  font-weight: 700 !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student .ztu-plan-row-hidden {
+  display: none !important;
 }
 
 /* --------------------------------------------------------------------------

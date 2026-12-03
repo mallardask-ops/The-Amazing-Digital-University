@@ -51,8 +51,15 @@
   const isDark = () => document.documentElement.getAttribute('data-ztu-theme') === 'dark';
 
   const toggleTheme = () => {
+    const P = window.__ZTU_PREFS__;
+    const T = window.__ZTU_THEMES__;
+    if (!P) return;
+    if (T?.computeTogglePatch) {
+      P.save(T.computeTogglePatch(P.read()));
+      return;
+    }
     const next = isDark() ? 'light' : 'dark';
-    window.__ZTU_PREFS__?.save({ theme: next });
+    P.save({ theme: next, customTheme: null, fxOverride: null });
   };
 
   const updateThemeButtons = () => {
@@ -246,11 +253,27 @@
 
     // Add utility commands to quick jumper
     cmdItems.push({
+      label: 'Студія тем і конструктор кольорів',
+      icon: icons.ui.palette,
+      groupLabel: 'Інтерфейс',
+      action: () => window.__ZTU_STUDIO__?.open()
+    });
+    cmdItems.push({
       label: 'Перемкнути світлу / темну тему',
       icon: icons.ui.moon,
       groupLabel: 'Інтерфейс',
       action: toggleTheme
     });
+    if (window.__ZTU_THEMES__?.PRESETS) {
+      window.__ZTU_THEMES__.PRESETS.filter((p) => p.category === 'anime').forEach((preset) => {
+        cmdItems.push({
+          label: `Тема: ${preset.name}`,
+          icon: icons.ui.sparkles,
+          groupLabel: 'Аніме-теми',
+          action: () => window.__ZTU_PREFS__?.save({ theme: preset.id, customTheme: null, fxOverride: null })
+        });
+      });
+    }
 
     // 3. Reorganize menu items into logical semantic groups inside .menu
     const menuContainer = aside.querySelector('.menu');
@@ -445,6 +468,10 @@
           <span class="ztu-topbar-search-btn__label">Пошук</span>
           <kbd class="ztu-kbd">Ctrl K</kbd>
         </button>
+        <button type="button" class="ztu-studio-trigger" aria-label="Відкрити студію тем і кольорів" title="Студія тем і кольорів">
+          ${icons.ui.palette}
+          <span class="ztu-studio-trigger__label">Теми</span>
+        </button>
         <button type="button" class="ztu-theme-toggle" aria-label="Перемкнути тему"></button>
       </div>
     `;
@@ -453,6 +480,7 @@
 
     topbar.querySelector('.ztu-mobile-menu-btn').addEventListener('click', () => setDrawerOpen(true));
     topbar.querySelector('.ztu-topbar-search-btn').addEventListener('click', openCommand);
+    topbar.querySelector('.ztu-studio-trigger').addEventListener('click', () => window.__ZTU_STUDIO__?.toggle());
     topbar.querySelector('.ztu-theme-toggle').addEventListener('click', toggleTheme);
     const groupChip = topbar.querySelector('.ztu-group-chip');
     if (groupChip) {
@@ -949,19 +977,209 @@
     obs.observe(page, { childList: true, subtree: true });
   };
 
+  const scoreToFive = (score) => {
+    if (score >= 90) return 5;
+    if (score >= 74) return 4;
+    if (score >= 60) return 3;
+    return 2;
+  };
+
+  const scoreToEcts = (score) => {
+    if (score >= 90) return 'A';
+    if (score >= 82) return 'B';
+    if (score >= 74) return 'C';
+    if (score >= 64) return 'D';
+    if (score >= 60) return 'E';
+    return 'F';
+  };
+
   const enhanceIndividualPlanPage = () => {
     const plan = document.querySelector('.inp-student');
     if (!plan || plan.dataset.ztuEnhanced === 'true') return;
     plan.dataset.ztuEnhanced = 'true';
 
+    // 1. Avoid double border when table is already inside .inp-table-wrap
     plan.querySelectorAll('table').forEach((table) => {
-      if (!table.parentElement?.classList.contains('ztu-table-scroll') && !table.parentElement?.classList.contains('table-responsive')) {
+      if (
+        !table.closest('.inp-table-wrap')
+        && !table.parentElement?.classList.contains('ztu-table-scroll')
+        && !table.parentElement?.classList.contains('table-responsive')
+      ) {
         const wrapper = document.createElement('div');
         wrapper.className = 'ztu-table-scroll';
         table.parentNode.insertBefore(wrapper, table);
         wrapper.appendChild(table);
       }
     });
+
+    // 2. Fix misleading bright-green badge when schedule is not set ("не задано")
+    plan.querySelectorAll('.inp-schedule__chip--source').forEach((chip) => {
+      const t = (chip.textContent || '').trim().toLowerCase();
+      if (t.includes('не задано') || t.includes('відсутн')) {
+        chip.dataset.ztuEmptySchedule = 'true';
+      }
+    });
+
+    // 3. Audit subject rows: fix low-contrast muted grade text + collect GPA & filter data
+    const subjectRows = [];
+    let totalCreditsAll = 0;
+    let gradedCredits = 0;
+    let weightedSum100 = 0;
+    let weightedSum5 = 0;
+    let simpleSum100 = 0;
+    let gradedCount = 0;
+    const dist = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 };
+
+    plan.querySelectorAll('table tbody tr').forEach((tr) => {
+      if (tr.classList.contains('inp-block-row') || tr.classList.contains('inp-total-row')) return;
+      const cells = [...tr.querySelectorAll(':scope > td')];
+      if (cells.length < 4) return;
+      // Subject rows typically have numeric index in cell 0 and title in cell 1
+      const idxText = (cells[0].textContent || '').trim();
+      if (!/^\d+$/.test(idxText)) return;
+
+      const title = (cells[1].textContent || '').trim();
+      const creditsRaw = (cells[2]?.textContent || '').trim().replace(',', '.');
+      const credits = parseFloat(creditsRaw);
+      const validCredits = Number.isFinite(credits) && credits > 0 ? credits : 0;
+      totalCreditsAll += validCredits;
+
+      const formCell = cells[cells.length - 2];
+      const gradeCell = cells[cells.length - 1];
+      const formText = (formCell?.textContent || '').trim().toLowerCase();
+      const gradeText = (gradeCell?.textContent || '').trim();
+      const gradeLower = gradeText.toLowerCase();
+
+      // Fix inline low-contrast gray spans (e.g. "(Задовільно)", "(Добре)") in dark/custom themes
+      if (gradeCell) {
+        gradeCell.querySelectorAll('span, small, div').forEach((el) => {
+          const txt = (el.textContent || '').trim();
+          if (/^\(.+\)$/.test(txt) || /(задовільно|добре|відмінно|незадовільно)/i.test(txt)) {
+            if (el.children.length === 0 || /^\(.+\)$/.test(txt)) {
+              el.dataset.ztuGradeWord = 'true';
+              el.style.removeProperty('color');
+            }
+          }
+        });
+      }
+
+      const numMatch = gradeText.match(/\b(100|[1-9]?\d)\b/);
+      const score = numMatch ? parseInt(numMatch[1], 10) : null;
+      let ects = '';
+      if (score !== null && score >= 0 && score <= 100) {
+        ects = scoreToEcts(score);
+        dist[ects] = (dist[ects] || 0) + 1;
+        gradedCount += 1;
+        simpleSum100 += score;
+        const w = validCredits > 0 ? validCredits : 1;
+        gradedCredits += validCredits;
+        weightedSum100 += score * w;
+        weightedSum5 += scoreToFive(score) * w;
+      }
+
+      const tier = score !== null
+        ? (score >= 90 ? 'high' : (score >= 74 ? 'good' : (score >= 60 ? 'mid' : 'fail')))
+        : (gradeLower.includes('звільн') || gradeLower.includes('зарах') ? 'high' : 'none');
+
+      subjectRows.push({
+        tr,
+        title: title.toLowerCase(),
+        form: formText,
+        score,
+        ects,
+        tier,
+        hasGrade: score !== null || gradeLower.includes('звільн') || gradeLower.includes('зарах')
+      });
+    });
+
+    // 4. Inject GPA Summary Bar + Search/Filter Toolbar right above the first year section
+    const anchor = plan.querySelector('.inp-year, .inp-semester, .inp-table-wrap, table');
+    if (anchor && subjectRows.length > 0) {
+      if (gradedCount > 0) {
+        const weightDenom = gradedCredits > 0 ? gradedCredits : gradedCount;
+        const avgWeighted = (weightedSum100 / weightDenom).toFixed(2);
+        const avgSimple = (simpleSum100 / gradedCount).toFixed(2);
+        const gpa5 = (weightedSum5 / weightDenom).toFixed(2);
+        const distSummary = ['A', 'B', 'C', 'D', 'E', 'F']
+          .filter((k) => dist[k] > 0)
+          .map((k) => `${k}: ${dist[k]}`)
+          .join(' · ');
+
+        const gpaBar = document.createElement('section');
+        gpaBar.className = 'ztu-gpa-bar';
+        gpaBar.setAttribute('aria-label', 'Статистика успішності');
+        gpaBar.innerHTML = `
+          <div class="ztu-gpa-stat">
+            <span class="ztu-gpa-stat__label">Середній бал (за ECTS)</span>
+            <span class="ztu-gpa-stat__val ztu-gpa-stat__val--accent">${avgWeighted} / 100</span>
+            <span class="ztu-gpa-stat__sub">Простий середній: ${avgSimple}</span>
+          </div>
+          <div class="ztu-gpa-stat">
+            <span class="ztu-gpa-stat__label">GPA (5-бальна шкала)</span>
+            <span class="ztu-gpa-stat__val ztu-gpa-stat__val--good">${gpa5} / 5.00</span>
+            <span class="ztu-gpa-stat__sub">Оцінених дисциплін: ${gradedCount}</span>
+          </div>
+          <div class="ztu-gpa-stat">
+            <span class="ztu-gpa-stat__label">Кредити ECTS</span>
+            <span class="ztu-gpa-stat__val">${gradedCredits.toFixed(1).replace(/\.0$/, '')} / ${totalCreditsAll.toFixed(1).replace(/\.0$/, '')}</span>
+            <span class="ztu-gpa-stat__sub">Закрито з оцінкою / Усього в плані</span>
+          </div>
+          <div class="ztu-gpa-stat">
+            <span class="ztu-gpa-stat__label">Розподіл ECTS</span>
+            <span class="ztu-gpa-stat__val" style="font-size:0.95rem">${distSummary || '—'}</span>
+            <span class="ztu-gpa-stat__sub">Всього предметів: ${subjectRows.length}</span>
+          </div>
+        `;
+        anchor.parentNode.insertBefore(gpaBar, anchor);
+      }
+
+      const tools = document.createElement('div');
+      tools.className = 'ztu-plan-tools';
+      tools.innerHTML = `
+        <input type="search" class="ztu-plan-tools__search" placeholder="Пошук дисципліни в індивідуальному плані..." aria-label="Пошук дисципліни">
+        <div class="ztu-plan-tools__pills" role="group" aria-label="Фільтр дисциплін">
+          <button type="button" class="ztu-plan-tools__pill" data-filter="all" aria-pressed="true">Усі</button>
+          <button type="button" class="ztu-plan-tools__pill" data-filter="exam" aria-pressed="false">Екзамени</button>
+          <button type="button" class="ztu-plan-tools__pill" data-filter="credit" aria-pressed="false">Заліки</button>
+          <button type="button" class="ztu-plan-tools__pill" data-filter="high" aria-pressed="false">Відмінно (A)</button>
+          <button type="button" class="ztu-plan-tools__pill" data-filter="mid" aria-pressed="false">Задовільно (D/E)</button>
+          <button type="button" class="ztu-plan-tools__pill" data-filter="ungraded" aria-pressed="false">Без оцінки</button>
+        </div>
+        <span class="ztu-plan-tools__count">Показано: ${subjectRows.length}</span>
+      `;
+      anchor.parentNode.insertBefore(tools, anchor);
+
+      const searchInp = tools.querySelector('.ztu-plan-tools__search');
+      const pills = [...tools.querySelectorAll('.ztu-plan-tools__pill')];
+      const countEl = tools.querySelector('.ztu-plan-tools__count');
+      let activeFilter = 'all';
+
+      const applyFilter = () => {
+        const q = searchInp.value.trim().toLowerCase();
+        let shown = 0;
+        subjectRows.forEach((row) => {
+          let match = !q || row.title.includes(q);
+          if (match && activeFilter === 'exam') match = row.form.includes('екзамен');
+          else if (match && activeFilter === 'credit') match = row.form.includes('залік');
+          else if (match && activeFilter === 'high') match = row.ects === 'A';
+          else if (match && activeFilter === 'mid') match = row.ects === 'D' || row.ects === 'E';
+          else if (match && activeFilter === 'ungraded') match = !row.hasGrade;
+
+          row.tr.classList.toggle('ztu-plan-row-hidden', !match);
+          if (match) shown += 1;
+        });
+        countEl.textContent = `Показано: ${shown} з ${subjectRows.length}`;
+      };
+
+      searchInp.addEventListener('input', applyFilter);
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          activeFilter = pill.dataset.filter;
+          pills.forEach((p) => p.setAttribute('aria-pressed', String(p === pill)));
+          applyFilter();
+        });
+      });
+    }
   };
 
   const enhanceSessionPage = () => {
@@ -976,9 +1194,30 @@
       head.appendChild(semBtn);
     }
 
+    let summaryBar = document.getElementById('ztu-session-gpa');
+    if (!summaryBar) {
+      summaryBar = document.createElement('section');
+      summaryBar.id = 'ztu-session-gpa';
+      summaryBar.className = 'ztu-gpa-bar';
+      summaryBar.hidden = true;
+      container.parentNode.insertBefore(summaryBar, container);
+    }
+
     const classifyCards = () => {
-      container.querySelectorAll('.point-item, :scope > div').forEach((card) => {
-        if (card.classList.contains('teacher-modal') || card.classList.contains('teacher-modal-overlay')) return;
+      const scores = [];
+      let totalCards = 0;
+
+      const items = [...container.querySelectorAll('.point-item')];
+      const targets = items.length ? items : [...container.querySelectorAll(':scope > div')];
+
+      targets.forEach((card) => {
+        if (
+          card.classList.contains('teacher-modal')
+          || card.classList.contains('teacher-modal-overlay')
+          || card.classList.contains('no-semesters-message')
+          || card.classList.contains('agreed-block')
+        ) return;
+        totalCards += 1;
 
         // Replace cryptic single-letter abbreviations ("Д", "П", "В") with clear full labels
         card.querySelectorAll('.edu-component[data-tooltip]').forEach((badge) => {
@@ -1006,7 +1245,36 @@
         } else {
           card.setAttribute('data-ztu-grade', 'none');
         }
+
+        const pointEl = card.querySelector('.inner-points .point, .point, .points, .mark, .score');
+        const m = (pointEl?.textContent || '').match(/\b(100|[1-9]?\d)\b/);
+        if (m) {
+          const val = parseInt(m[1], 10);
+          if (val > 0 && val <= 100) scores.push(val);
+        }
       });
+
+      if (scores.length > 0) {
+        const avg100 = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(2);
+        const avg5 = (scores.reduce((a, b) => a + scoreToFive(b), 0) / scores.length).toFixed(2);
+        summaryBar.hidden = false;
+        summaryBar.innerHTML = `
+          <div class="ztu-gpa-stat">
+            <span class="ztu-gpa-stat__label">Середній бал семестру</span>
+            <span class="ztu-gpa-stat__val ztu-gpa-stat__val--accent">${avg100} / 100</span>
+          </div>
+          <div class="ztu-gpa-stat">
+            <span class="ztu-gpa-stat__label">GPA (5-бальна)</span>
+            <span class="ztu-gpa-stat__val ztu-gpa-stat__val--good">${avg5} / 5.00</span>
+          </div>
+          <div class="ztu-gpa-stat">
+            <span class="ztu-gpa-stat__label">Оцінено предметів</span>
+            <span class="ztu-gpa-stat__val">${scores.length} / ${totalCards}</span>
+          </div>
+        `;
+      } else {
+        summaryBar.hidden = true;
+      }
     };
 
     classifyCards();

@@ -248,7 +248,7 @@ html[data-ztu-enabled="true"] .menu-aside .menu::-webkit-scrollbar {
   font-size: 0.71875rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #D2E0F7;
+  color: var(--ztu-sidebar-muted);
 }
 
 .ztu-nav-group__items {
@@ -288,7 +288,7 @@ html[data-ztu-enabled="true"] .menu-aside .menu-link:hover {
 
 html[data-ztu-enabled="true"] .menu-aside .menu-link.active {
   background: var(--ztu-sidebar-active-bg) !important;
-  color: #FFFFFF !important;
+  color: var(--ztu-sidebar-ink) !important;
   font-weight: 600 !important;
 }
 
@@ -559,11 +559,18 @@ html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .site-index .site-co
   margin-left: var(--ztu-sidebar-rail) !important;
 }
 
-/* Cap comfortable content line width on ultrawide monitors (1920px+) */
+/* Cap comfortable content line width on ultrawide monitors (user-customizable in Studio) */
 html[data-ztu-enabled="true"] .site-index .site-content > :not(.ztu-topbar) {
-  max-width: 1360px;
+  max-width: var(--ztu-content-max-width, 1360px);
   margin-left: auto;
   margin-right: auto;
+}
+
+/* Give the weekly schedule grid full available width on wide monitors */
+html[data-ztu-enabled="true"] .site-index .site-content > :is(#schedule, :has(#schedule)),
+html[data-ztu-enabled="true"] .site-index .site-content :has(#schedule) {
+  max-width: 100% !important;
+  width: 100% !important;
 }
 
 /* Unified Topbar */
@@ -1051,13 +1058,13 @@ html[data-ztu-enabled="true"] .site-login .login-form .submit-button button {
   border-radius: var(--ztu-radius-control) !important;
   background-color: var(--ztu-blue-deep) !important;
   border-color: var(--ztu-blue-deep) !important;
-  color: #FFFFFF !important;
+  color: var(--ztu-on-accent, #FFFFFF) !important;
   font-weight: 700 !important;
   font-size: 0.9375rem !important;
 }
 
 html[data-ztu-enabled="true"] .site-login .login-form .submit-button button:hover {
-  background-color: #122E68 !important;
+  background-color: var(--ztu-blue-hover, var(--ztu-blue)) !important;
 }
 
 html[data-ztu-enabled="true"] .site-login .bg-login {

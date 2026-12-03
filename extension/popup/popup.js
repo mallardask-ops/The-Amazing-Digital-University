@@ -1,8 +1,15 @@
 (() => {
   const api = typeof browser !== 'undefined' && browser.storage ? browser : (typeof chrome !== 'undefined' && chrome.storage ? chrome : null);
+  const T = window.__ZTU_THEMES__;
+
   const toggleEnabled = document.getElementById('toggle-enabled');
-  const themeBtns = [...document.querySelectorAll('[data-theme]')];
   const densityBtns = [...document.querySelectorAll('[data-density]')];
+  const catTabs = [...document.querySelectorAll('.pop-cat-tab')];
+  const presetGrid = document.getElementById('pop-preset-grid');
+  const openStudioBtn = document.getElementById('btn-open-studio');
+
+  let activeCat = 'anime';
+  let currentState = { enabled: true, theme: 'light', density: 'comfortable', customTheme: null };
 
   const storageGet = (keys, cb) => {
     if (!api?.storage?.local) return cb({});
@@ -20,24 +27,75 @@
     }
   };
 
-  const syncUI = (state) => {
-    toggleEnabled.checked = state.enabled !== false;
-    const theme = state.theme || 'light';
-    const density = state.density || 'comfortable';
-    themeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === theme)));
-    densityBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.density === density)));
+  const renderPresets = () => {
+    if (!presetGrid || !T?.PRESETS) return;
+    const activeTheme = currentState.customTheme?.enabled ? 'custom' : (currentState.theme || 'light');
+    const list = T.PRESETS.filter((p) => p.category === activeCat);
+    presetGrid.innerHTML = '';
+    list.forEach((preset) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pop-preset-btn';
+      btn.setAttribute('aria-pressed', String(activeTheme === preset.id));
+      btn.innerHTML = `
+        <span class="pop-preset-dots">
+          <span class="pop-preset-dot" style="background:${preset.colors.canvas}"></span>
+          <span class="pop-preset-dot" style="background:${preset.colors.sidebarBg}"></span>
+          <span class="pop-preset-dot" style="background:${preset.colors.accent}"></span>
+          <span class="pop-preset-dot" style="background:${preset.colors.secondary}"></span>
+        </span>
+        <span class="pop-preset-name">${preset.name}</span>
+      `;
+      btn.addEventListener('click', () => {
+        save({ theme: preset.id, customTheme: null, fxOverride: null });
+      });
+      presetGrid.appendChild(btn);
+    });
   };
 
-  const defaults = { enabled: true, theme: 'light', density: 'comfortable' };
+  const applyPopupTheme = (state) => {
+    if (!T?.buildActiveConfig || !T?.deriveCssVars) return;
+    const cfg = T.buildActiveConfig(state);
+    const vars = T.deriveCssVars(cfg);
+    const root = document.documentElement.style;
+    root.setProperty('--p-bg', vars['--ztu-canvas']);
+    root.setProperty('--p-surface', vars['--ztu-surface-solid']);
+    root.setProperty('--p-ink', vars['--ztu-ink']);
+    root.setProperty('--p-muted', vars['--ztu-ink-secondary']);
+    root.setProperty('--p-blue', vars['--ztu-blue']);
+    root.setProperty('--p-blue-deep', vars['--ztu-blue-deep']);
+    root.setProperty('--p-on-accent', vars['--ztu-on-accent']);
+    root.setProperty('--p-orange', vars['--ztu-orange']);
+    root.setProperty('--p-border', vars['--ztu-border']);
+    root.setProperty('--p-border-ctrl', vars['--ztu-border-control']);
+    root.setProperty('--p-sidebar', vars['--ztu-sidebar-bg-solid']);
+    root.setProperty('--p-sidebar-ink', vars['--ztu-sidebar-ink']);
+  };
+
+  const syncUI = (state) => {
+    currentState = state;
+    toggleEnabled.checked = state.enabled !== false;
+    const density = state.density || 'comfortable';
+    densityBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.density === density)));
+    catTabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.cat === activeCat)));
+    applyPopupTheme(state);
+    renderPresets();
+  };
+
+  const defaults = { enabled: true, theme: 'light', density: 'comfortable', customTheme: null, fxOverride: null };
 
   const load = () => {
-    storageGet(['enabled', 'theme', 'density'], (res) => {
-      syncUI({ ...defaults, ...(res || {}) });
+    storageGet(['enabled', 'theme', 'density', 'customTheme', 'fxOverride'], (res) => {
+      const merged = { ...defaults, ...(res || {}) };
+      if (T?.PRESET_MAP?.[merged.theme]?.category) {
+        activeCat = T.PRESET_MAP[merged.theme].category;
+      }
+      syncUI(merged);
     });
   };
 
   const save = (patch) => {
-    storageGet(['enabled', 'theme', 'density'], (res) => {
+    storageGet(['enabled', 'theme', 'density', 'customTheme', 'fxOverride'], (res) => {
       const next = { ...defaults, ...(res || {}), ...patch };
       if (api?.storage?.local) api.storage.local.set(next);
       syncUI(next);
@@ -45,8 +103,33 @@
   };
 
   toggleEnabled.addEventListener('change', () => save({ enabled: toggleEnabled.checked }));
-  themeBtns.forEach((b) => b.addEventListener('click', () => save({ theme: b.dataset.theme })));
   densityBtns.forEach((b) => b.addEventListener('click', () => save({ density: b.dataset.density })));
+  catTabs.forEach((t) => t.addEventListener('click', () => {
+    activeCat = t.dataset.cat;
+    syncUI(currentState);
+  }));
+
+  if (openStudioBtn) {
+    openStudioBtn.addEventListener('click', () => {
+      if (!api?.tabs?.query) return;
+      api.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+        const tab = tabs?.[0];
+        const isCabinet = tab?.url && /^https:\/\/((new)?cabinet\.ztu\.edu\.ua|cabinet\.kai\.edu\.ua)\//i.test(tab.url);
+        if (isCabinet && api.tabs.sendMessage) {
+          api.tabs.sendMessage(tab.id, { type: 'ztu:open-studio' }, () => {
+            if (api.runtime?.lastError) {
+              openStudioBtn.textContent = 'Оновіть вкладку кабінету (F5) і спробуйте ще раз';
+              return;
+            }
+            window.close();
+          });
+        } else if (api.tabs.create) {
+          api.tabs.create({ url: 'https://cabinet.ztu.edu.ua/student/individual-plan' });
+          window.close();
+        }
+      });
+    });
+  }
 
   // GitHub release update check
   const updateBox = document.getElementById('pop-update');

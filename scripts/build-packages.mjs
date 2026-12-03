@@ -169,11 +169,13 @@ const safariZip = path.join(DIST, `ztu-cabinet-safari-v${VERSION}.zip`);
 createZip(safariDir, safariZip);
 
 // 4. Universal Userscript (.user.js) for Safari (Userscripts / Stay), Tampermonkey, Violentmonkey, Orion
-const cssBundle = ['tokens.css', 'shell.css', 'pages.css']
+const cssBundle = ['tokens.css', 'shell.css', 'pages.css', 'studio.css']
   .map((f) => fs.readFileSync(path.join(SRC, 'styles', f), 'utf8'))
   .join('\n\n');
+const themesJs = fs.readFileSync(path.join(SRC, 'scripts', 'themes.js'), 'utf8');
 const themeBootJs = fs.readFileSync(path.join(SRC, 'scripts', 'theme-boot.js'), 'utf8');
 const iconsJs = fs.readFileSync(path.join(SRC, 'scripts', 'icons.js'), 'utf8');
+const studioJs = fs.readFileSync(path.join(SRC, 'scripts', 'studio.js'), 'utf8');
 const enhanceJs = fs.readFileSync(path.join(SRC, 'scripts', 'enhance.js'), 'utf8');
 
 const userscript = `// ==UserScript==
@@ -184,6 +186,7 @@ const userscript = `// ==UserScript==
 // @author       Шевчук Едуард Леонідович (@mallar2d)
 // @match        https://cabinet.ztu.edu.ua/*
 // @match        https://newcabinet.ztu.edu.ua/*
+// @match        https://cabinet.kai.edu.ua/*
 // @updateURL    https://github.com/${REPO_SLUG}/releases/latest/download/ztu-cabinet.user.js
 // @downloadURL  https://github.com/${REPO_SLUG}/releases/latest/download/ztu-cabinet.user.js
 // @run-at       document-start
@@ -206,11 +209,13 @@ const userscript = `// ==UserScript==
 
   injectStyles();
 
+${themesJs}
 ${themeBootJs}
 
   const runEnd = () => {
     injectStyles();
 ${iconsJs}
+${studioJs}
 ${enhanceJs}
   };
 

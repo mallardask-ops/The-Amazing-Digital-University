@@ -11,8 +11,10 @@ html[data-ztu-enabled="true"] {
   /* Official Brand Colors */
   --ztu-blue: #224A98;
   --ztu-blue-deep: #173A80;
+  --ztu-blue-hover: #122E68;
   --ztu-blue-soft: #EBF1FC;
   --ztu-blue-ring: rgba(34, 74, 152, 0.22);
+  --ztu-on-accent: #FFFFFF;
 
   --ztu-orange: #EE781C;
   --ztu-orange-border: #C85A08;
@@ -72,6 +74,10 @@ html[data-ztu-enabled="true"] {
   /* Elevation (strictly for floating layers: modals, dropdowns, command palette) */
   --ztu-shadow-float: 0 16px 40px -12px rgba(20, 29, 46, 0.22), 0 4px 12px -4px rgba(20, 29, 46, 0.1);
   --ztu-shadow-popover: 0 8px 24px -6px rgba(20, 29, 46, 0.16);
+  --ztu-glass-blur: 0px;
+  --ztu-card-glow: none;
+  --ztu-surface-solid: #FFFFFF;
+  --ztu-sidebar-bg-solid: #162E63;
 
   /* Motion */
   --ztu-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -165,6 +171,7 @@ html[data-ztu-enabled="true"] ::selection {
 html[data-ztu-enabled="true"] {
   height: auto !important;
   min-height: 100%;
+  font-size: var(--ztu-font-scale, 100%);
 }
 
 html[data-ztu-enabled="true"] body {
@@ -176,8 +183,68 @@ html[data-ztu-enabled="true"] body {
   line-height: 1.55;
   color: var(--ztu-ink) !important;
   background-color: var(--ztu-canvas) !important;
+  background-image: var(--ztu-bg-gradient, none) !important;
+  background-attachment: fixed !important;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+html[data-ztu-enabled="true"][data-ztu-has-bg="true"] body {
+  background-image: linear-gradient(var(--ztu-bg-dim-color, rgba(14, 20, 32, 0.68)), var(--ztu-bg-dim-color, rgba(14, 20, 32, 0.68))), var(--ztu-bg-image) !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+
+/* Optional glassmorphism for anime & custom themes */
+html[data-ztu-enabled="true"][data-ztu-glass="true"] :is(
+  .ztu-topbar,
+  .inp-student .alert,
+  .inp-student .inp-ack-banner,
+  .inp-student .inp-header-grid,
+  .inp-student .inp-schedule,
+  .inp-student .inp-table-wrap,
+  .ztu-plan-tools,
+  .ztu-gpa-bar,
+  .point-item,
+  .sfee-summary,
+  .er-section
+) {
+  backdrop-filter: blur(var(--ztu-glass-blur)) saturate(1.15);
+  -webkit-backdrop-filter: blur(var(--ztu-glass-blur)) saturate(1.15);
+}
+
+/* Optional accent glow for anime & neon themes (scaled smoothly by neonIntensity slider) */
+html[data-ztu-enabled="true"]:is([data-ztu-glow="subtle"], [data-ztu-glow="vibrant"]) :is(
+  .inp-student .inp-ack-banner,
+  .inp-student .inp-table-wrap,
+  #schedule .nav-container,
+  #schedule .schedule-wrapper,
+  .ztu-gpa-bar,
+  .ztu-plan-tools,
+  .point-item,
+  .sfee-summary
+) {
+  box-shadow: var(--ztu-card-glow) !important;
+}
+
+html[data-ztu-enabled="true"]:is([data-ztu-glow="subtle"], [data-ztu-glow="vibrant"]) :is(
+  .menu-aside .menu-link.active,
+  .ztu-studio-trigger:hover,
+  #schedule .grid-header-row .grid-cell.bg-strong-blue,
+  #schedule .grid-header-row .grid-cell.current-day,
+  #schedule .table-list-btn.active
+) {
+  box-shadow: var(--ztu-neon-active-glow, none) !important;
+}
+
+html[data-ztu-enabled="true"]:is([data-ztu-glow="subtle"], [data-ztu-glow="vibrant"]) :is(
+  .ztu-page-title,
+  .inp-view__title,
+  .ztu-gpa-stat__val--accent
+) {
+  text-shadow: var(--ztu-neon-text-glow, none);
 }
 
 /* Consistent accessible focus indicator across all controls */
