@@ -96,6 +96,7 @@
     root.setAttribute('data-ztu-glow', config.glow || 'none');
     root.setAttribute('data-ztu-glass', config.glass > 0 ? 'true' : 'false');
     root.setAttribute('data-ztu-has-bg', config.bgImage ? 'true' : 'false');
+    root.setAttribute('data-ztu-bg-pattern', config.bgPattern || 'none');
 
     clearInlineVars(root);
     Object.entries(vars).forEach(([k, v]) => {
@@ -108,6 +109,12 @@
     } else {
       root.style.removeProperty('--ztu-bg-gradient');
     }
+
+    root.style.setProperty('--ztu-bg-blur', `${config.bgBlur || 0}px`);
+    root.style.setProperty('--ztu-bg-saturate', `${config.bgSaturate ?? 100}%`);
+    root.style.setProperty('--ztu-bg-scale', String(((config.bgScale || 100) / 100).toFixed(2)));
+    root.style.setProperty('--ztu-bg-pos', config.bgPos || 'center center');
+    root.style.setProperty('--ztu-bg-vignette', String(((config.bgVignette || 0) / 100).toFixed(2)));
 
     if (config.bgImage) {
       const safeUrl = config.bgImage.replace(/["'()\\]/g, (ch) => encodeURIComponent(ch));

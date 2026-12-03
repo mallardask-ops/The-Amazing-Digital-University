@@ -552,11 +552,54 @@
               <button type="button" class="ztu-studio__btn" id="ztu-apply-bg">Застосувати URL</button>
               <button type="button" class="ztu-studio__btn" id="ztu-clear-bg">Прибрати</button>
             </div>
-            <div class="ztu-studio__field-head" style="margin-top:8px">
-              <span>Затемнення фону (для читабельності)</span>
+
+            <div class="ztu-studio__field-head" style="margin-top:10px"><span>Вбудований патерн (без картинки)</span></div>
+            <div class="ztu-studio__chips" id="ztu-bgpattern-chips">
+              <button type="button" class="ztu-studio__chip" data-bgpattern="none" aria-pressed="true">Колір теми</button>
+              <button type="button" class="ztu-studio__chip" data-bgpattern="cyber-grid" aria-pressed="false">Кібер-сітка</button>
+              <button type="button" class="ztu-studio__chip" data-bgpattern="anime-sky" aria-pressed="false">Сутінки</button>
+              <button type="button" class="ztu-studio__chip" data-bgpattern="dots" aria-pressed="false">Манга-крапки</button>
+              <button type="button" class="ztu-studio__chip" data-bgpattern="waves" aria-pressed="false">Неон-хвилі</button>
+            </div>
+
+            <div class="ztu-studio__field-head" style="margin-top:10px"><span>Позиція шпалер</span></div>
+            <div class="ztu-studio__chips" id="ztu-bgpos-chips">
+              <button type="button" class="ztu-studio__chip" data-bgpos="center center" aria-pressed="true">Центр</button>
+              <button type="button" class="ztu-studio__chip" data-bgpos="center top" aria-pressed="false">Зверху</button>
+              <button type="button" class="ztu-studio__chip" data-bgpos="center bottom" aria-pressed="false">Знизу</button>
+              <button type="button" class="ztu-studio__chip" data-bgpos="left center" aria-pressed="false">Зліва</button>
+              <button type="button" class="ztu-studio__chip" data-bgpos="right center" aria-pressed="false">Справа</button>
+            </div>
+
+            <div class="ztu-studio__field-head" style="margin-top:10px">
+              <span>Затемнення фону</span>
               <span class="ztu-studio__field-val" id="ztu-val-bgdim">65%</span>
             </div>
-            <input type="range" class="ztu-studio__range" id="ztu-range-bgdim" min="10" max="95" step="5" value="65">
+            <input type="range" class="ztu-studio__range" id="ztu-range-bgdim" min="0" max="95" step="5" value="65">
+
+            <div class="ztu-studio__field-head" style="margin-top:8px">
+              <span>Розмиття шпалер (Боке)</span>
+              <span class="ztu-studio__field-val" id="ztu-val-bgblur">0px</span>
+            </div>
+            <input type="range" class="ztu-studio__range" id="ztu-range-bgblur" min="0" max="24" step="1" value="0">
+
+            <div class="ztu-studio__field-head" style="margin-top:8px">
+              <span>Насиченість (0% = Ч/Б манга)</span>
+              <span class="ztu-studio__field-val" id="ztu-val-bgsat">100%</span>
+            </div>
+            <input type="range" class="ztu-studio__range" id="ztu-range-bgsat" min="0" max="200" step="10" value="100">
+
+            <div class="ztu-studio__field-head" style="margin-top:8px">
+              <span>Масштаб (Зум фону)</span>
+              <span class="ztu-studio__field-val" id="ztu-val-bgscale">100%</span>
+            </div>
+            <input type="range" class="ztu-studio__range" id="ztu-range-bgscale" min="100" max="150" step="5" value="100">
+
+            <div class="ztu-studio__field-head" style="margin-top:8px">
+              <span>Кіно-віньєтка по краях</span>
+              <span class="ztu-studio__field-val" id="ztu-val-bgvig">0%</span>
+            </div>
+            <input type="range" class="ztu-studio__range" id="ztu-range-bgvig" min="0" max="100" step="5" value="0">
           </div>
 
           <div class="ztu-studio__field" style="margin-top:16px">
@@ -599,7 +642,13 @@
         fontScale: active.fontScale || 100,
         font: active.font || 'montserrat',
         bgImage: active.bgImage || '',
-        bgDim: active.bgDim || 65
+        bgDim: active.bgDim ?? 65,
+        bgBlur: active.bgBlur || 0,
+        bgSaturate: active.bgSaturate ?? 100,
+        bgScale: active.bgScale || 100,
+        bgVignette: active.bgVignette || 0,
+        bgPos: active.bgPos || 'center center',
+        bgPattern: active.bgPattern || 'none'
       };
     };
 
@@ -819,11 +868,44 @@
 
     const bgUrlInput = drawer.querySelector('#ztu-bg-url');
     const bgFileInput = drawer.querySelector('#ztu-bg-file');
+    const bgPatternBox = drawer.querySelector('#ztu-bgpattern-chips');
+    const bgPosBox = drawer.querySelector('#ztu-bgpos-chips');
     const rangeBgDim = drawer.querySelector('#ztu-range-bgdim');
     const valBgDim = drawer.querySelector('#ztu-val-bgdim');
+    const rangeBgBlur = drawer.querySelector('#ztu-range-bgblur');
+    const valBgBlur = drawer.querySelector('#ztu-val-bgblur');
+    const rangeBgSat = drawer.querySelector('#ztu-range-bgsat');
+    const valBgSat = drawer.querySelector('#ztu-val-bgsat');
+    const rangeBgScale = drawer.querySelector('#ztu-range-bgscale');
+    const valBgScale = drawer.querySelector('#ztu-val-bgscale');
+    const rangeBgVig = drawer.querySelector('#ztu-range-bgvig');
+    const valBgVig = drawer.querySelector('#ztu-val-bgvig');
+
+    bgPatternBox.querySelectorAll('[data-bgpattern]').forEach((b) => {
+      b.addEventListener('click', () => saveCustomPatch({ bgPattern: b.dataset.bgpattern, bgImage: '' }));
+    });
+    bgPosBox.querySelectorAll('[data-bgpos]').forEach((b) => {
+      b.addEventListener('click', () => saveCustomPatch({ bgPos: b.dataset.bgpos }));
+    });
     rangeBgDim.addEventListener('input', () => {
       valBgDim.textContent = `${rangeBgDim.value}%`;
       saveCustomPatch({ bgDim: Number(rangeBgDim.value) });
+    });
+    rangeBgBlur.addEventListener('input', () => {
+      valBgBlur.textContent = `${rangeBgBlur.value}px`;
+      saveCustomPatch({ bgBlur: Number(rangeBgBlur.value) });
+    });
+    rangeBgSat.addEventListener('input', () => {
+      valBgSat.textContent = `${rangeBgSat.value}%`;
+      saveCustomPatch({ bgSaturate: Number(rangeBgSat.value) });
+    });
+    rangeBgScale.addEventListener('input', () => {
+      valBgScale.textContent = `${rangeBgScale.value}%`;
+      saveCustomPatch({ bgScale: Number(rangeBgScale.value) });
+    });
+    rangeBgVig.addEventListener('input', () => {
+      valBgVig.textContent = `${rangeBgVig.value}%`;
+      saveCustomPatch({ bgVignette: Number(rangeBgVig.value) });
     });
 
     drawer.querySelector('#ztu-upload-bg').addEventListener('click', () => bgFileInput.click());
@@ -983,8 +1065,18 @@
         bgUrlInput.value = cfg.bgImage || '';
         bgUrlInput.placeholder = 'Пряме посилання (.jpg/.png/.webp) або завантажте файл';
       }
-      rangeBgDim.value = String(cfg.bgDim || 65);
-      valBgDim.textContent = `${cfg.bgDim || 65}%`;
+      rangeBgDim.value = String(cfg.bgDim ?? 65);
+      valBgDim.textContent = `${cfg.bgDim ?? 65}%`;
+      rangeBgBlur.value = String(cfg.bgBlur || 0);
+      valBgBlur.textContent = `${cfg.bgBlur || 0}px`;
+      rangeBgSat.value = String(cfg.bgSaturate ?? 100);
+      valBgSat.textContent = `${cfg.bgSaturate ?? 100}%`;
+      rangeBgScale.value = String(cfg.bgScale || 100);
+      valBgScale.textContent = `${cfg.bgScale || 100}%`;
+      rangeBgVig.value = String(cfg.bgVignette || 0);
+      valBgVig.textContent = `${cfg.bgVignette || 0}%`;
+      bgPatternBox.querySelectorAll('[data-bgpattern]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bgpattern === (cfg.bgPattern || 'none'))));
+      bgPosBox.querySelectorAll('[data-bgpos]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bgpos === (cfg.bgPos || 'center center'))));
 
       renderPresets();
       fxEngine.sync();

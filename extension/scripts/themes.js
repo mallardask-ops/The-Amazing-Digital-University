@@ -544,7 +544,15 @@
       : (typeof uiPrefs.fontScale === 'number' ? clamp(uiPrefs.fontScale, 90, 115) : 100);
     const font = useCustom && FONTS[custom.font] ? custom.font : (base.font || 'montserrat');
     const bgImage = useCustom && typeof custom.bgImage === 'string' ? custom.bgImage.trim() : '';
-    const bgDim = useCustom && typeof custom.bgDim === 'number' ? clamp(custom.bgDim, 10, 95) : 65;
+    const bgDim = useCustom && typeof custom.bgDim === 'number' ? clamp(custom.bgDim, 0, 95) : 65;
+    const bgBlur = useCustom && typeof custom.bgBlur === 'number' ? clamp(custom.bgBlur, 0, 24) : 0;
+    const bgSaturate = useCustom && typeof custom.bgSaturate === 'number' ? clamp(custom.bgSaturate, 0, 200) : 100;
+    const bgScale = useCustom && typeof custom.bgScale === 'number' ? clamp(custom.bgScale, 100, 150) : 100;
+    const bgVignette = useCustom && typeof custom.bgVignette === 'number' ? clamp(custom.bgVignette, 0, 100) : 0;
+    const allowedPos = ['center center', 'center top', 'center bottom', 'left center', 'right center'];
+    const bgPos = useCustom && allowedPos.includes(custom.bgPos) ? custom.bgPos : 'center center';
+    const allowedPatterns = ['none', 'cyber-grid', 'anime-sky', 'dots', 'waves'];
+    const bgPattern = useCustom && allowedPatterns.includes(custom.bgPattern) ? custom.bgPattern : 'none';
     const bgGradient = bgImage ? '' : (useCustom && custom.bgGradient === '' ? '' : (base.bgGradient || ''));
 
     const dark = isColorDark(colors.canvas);
@@ -566,6 +574,12 @@
       font,
       bgImage,
       bgDim,
+      bgBlur,
+      bgSaturate,
+      bgScale,
+      bgVignette,
+      bgPos,
+      bgPattern,
       bgGradient
     };
   };
@@ -819,7 +833,13 @@
       fontScale: clamp(Number(raw.fontScale) || 100, 90, 115),
       font: FONTS[raw.font] ? raw.font : 'montserrat',
       bgImage,
-      bgDim: clamp(Number(raw.bgDim) || 65, 10, 95)
+      bgDim: typeof raw.bgDim === 'number' ? clamp(raw.bgDim, 0, 95) : 65,
+      bgBlur: clamp(Number(raw.bgBlur) || 0, 0, 24),
+      bgSaturate: typeof raw.bgSaturate === 'number' ? clamp(raw.bgSaturate, 0, 200) : 100,
+      bgScale: clamp(Number(raw.bgScale) || 100, 100, 150),
+      bgVignette: clamp(Number(raw.bgVignette) || 0, 0, 100),
+      bgPos: ['center center', 'center top', 'center bottom', 'left center', 'right center'].includes(raw.bgPos) ? raw.bgPos : 'center center',
+      bgPattern: ['none', 'cyber-grid', 'anime-sky', 'dots', 'waves'].includes(raw.bgPattern) ? raw.bgPattern : 'none'
     };
   };
 

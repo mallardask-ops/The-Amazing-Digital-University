@@ -175,6 +175,8 @@ html[data-ztu-enabled="true"] {
 }
 
 html[data-ztu-enabled="true"] body {
+  position: relative;
+  isolation: isolate;
   height: auto !important;
   min-height: 100dvh;
   overflow-x: clip;
@@ -189,23 +191,79 @@ html[data-ztu-enabled="true"] body {
   text-rendering: optimizeLegibility;
 }
 
-html[data-ztu-enabled="true"][data-ztu-has-bg="true"] body {
-  background-image: linear-gradient(var(--ztu-bg-dim-color, rgba(14, 20, 32, 0.68)), var(--ztu-bg-dim-color, rgba(14, 20, 32, 0.68))), var(--ztu-bg-image) !important;
-  background-size: cover !important;
-  background-position: center center !important;
-  background-repeat: no-repeat !important;
-  background-attachment: fixed !important;
+/* Dedicated fixed background layer so blur/saturate/scale/position never affect UI text */
+html[data-ztu-enabled="true"][data-ztu-has-bg="true"] body::before,
+html[data-ztu-enabled="true"]:not([data-ztu-bg-pattern="none"]) body::before {
+  content: "";
+  position: fixed;
+  inset: -24px;
+  z-index: -2;
+  pointer-events: none;
+  background-position: var(--ztu-bg-pos, center center);
+  background-repeat: no-repeat;
+  background-size: cover;
+  filter: blur(var(--ztu-bg-blur, 0px)) saturate(var(--ztu-bg-saturate, 100%));
+  transform: scale(var(--ztu-bg-scale, 1));
+  transform-origin: center center;
+}
+
+html[data-ztu-enabled="true"][data-ztu-has-bg="true"] body::before {
+  background-image: var(--ztu-bg-image);
+}
+
+/* Built-in procedural backgrounds (when no custom wallpaper image is set) */
+html[data-ztu-enabled="true"][data-ztu-has-bg="false"][data-ztu-bg-pattern="cyber-grid"] body::before {
+  background-image:
+    linear-gradient(to right, var(--ztu-blue-ring) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ztu-blue-ring) 1px, transparent 1px),
+    radial-gradient(circle at 50% 18%, var(--ztu-blue-soft), transparent 62%);
+  background-size: 44px 44px, 44px 44px, 100% 100%;
+  background-repeat: repeat, repeat, no-repeat;
+  opacity: 0.72;
+}
+
+html[data-ztu-enabled="true"][data-ztu-has-bg="false"][data-ztu-bg-pattern="anime-sky"] body::before {
+  background-image:
+    radial-gradient(circle at 20% 18%, var(--ztu-blue-ring), transparent 46%),
+    radial-gradient(circle at 82% 80%, var(--ztu-orange-soft), transparent 52%),
+    linear-gradient(160deg, var(--ztu-sidebar-bg-solid, var(--ztu-canvas)) 0%, var(--ztu-canvas) 55%, var(--ztu-blue-soft) 100%);
+  background-size: 100% 100%;
+}
+
+html[data-ztu-enabled="true"][data-ztu-has-bg="false"][data-ztu-bg-pattern="dots"] body::before {
+  background-image: radial-gradient(var(--ztu-blue-ring) 1.4px, transparent 1.4px);
+  background-size: 20px 20px;
+  background-repeat: repeat;
+  opacity: 0.75;
+}
+
+html[data-ztu-enabled="true"][data-ztu-has-bg="false"][data-ztu-bg-pattern="waves"] body::before {
+  background-image:
+    radial-gradient(120% 60% at 15% 0%, var(--ztu-blue-soft) 0%, transparent 62%),
+    radial-gradient(110% 55% at 88% 100%, var(--ztu-orange-soft) 0%, transparent 60%),
+    repeating-linear-gradient(-25deg, transparent 0 36px, var(--ztu-blue-soft) 36px 38px);
+  background-size: 100% 100%;
+}
+
+/* Dimming & cinematic vignette overlay above wallpaper/pattern, behind UI */
+html[data-ztu-enabled="true"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, var(--ztu-bg-vignette, 0)) 100%);
+}
+
+html[data-ztu-enabled="true"][data-ztu-has-bg="true"] body::after {
+  background:
+    radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, var(--ztu-bg-vignette, 0)) 100%),
+    linear-gradient(var(--ztu-bg-dim-color, rgba(14, 20, 32, 0.65)), var(--ztu-bg-dim-color, rgba(14, 20, 32, 0.65)));
 }
 
 /* Let body gradient & custom wallpaper shine through layout wrappers */
 html[data-ztu-enabled="true"] :is(main.flex-shrink-0, .site-index, .site-index .site-content) {
   background-color: transparent !important;
-}
-
-@supports (-webkit-touch-callout: none) {
-  html[data-ztu-enabled="true"][data-ztu-has-bg="true"] body {
-    background-attachment: scroll !important;
-  }
 }
 
 /* Optional glassmorphism for anime & custom themes */
