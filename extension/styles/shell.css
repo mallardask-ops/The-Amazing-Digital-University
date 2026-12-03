@@ -566,11 +566,12 @@ html[data-ztu-enabled="true"] .site-index .site-content > :not(.ztu-topbar) {
   margin-right: auto;
 }
 
-/* Give the weekly schedule grid full available width on wide monitors without overflow */
+/* Give the weekly schedule grid full available width on wide monitors without clipping neon glow */
 html[data-ztu-enabled="true"] .site-index .site-content > :is(#schedule, :has(#schedule)),
 html[data-ztu-enabled="true"] .site-index .site-content :has(#schedule) {
   max-width: 100% !important;
   box-sizing: border-box !important;
+  overflow: visible !important;
 }
 
 html[data-ztu-enabled="true"] .site-index .site-content > :not(.ztu-topbar) {
