@@ -117,7 +117,7 @@
         if (handled) return;
         handled = true;
         const tab = tabs?.[0];
-        const isCabinet = tab?.url && /^https:\/\/((new)?cabinet\.ztu\.edu\.ua|cabinet\.kai\.edu\.ua)\//i.test(tab.url);
+        const isCabinet = tab?.url && /^https:\/\/((new)?cabinet\.ztu\.edu\.ua|cabinet\.(kai|nau)\.edu\.ua)\//i.test(tab.url);
         if (isCabinet && api.tabs.sendMessage) {
           let msgDone = false;
           const finishMsg = (err) => {

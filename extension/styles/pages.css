@@ -2049,6 +2049,72 @@ html[data-ztu-enabled="true"] .inp-student .ztu-plan-row-hidden {
 }
 
 /* --------------------------------------------------------------------------
+   7B. SESSION SCHEDULE (/student/session-schedule): Dark & Custom Theme Fix
+   -------------------------------------------------------------------------- */
+html[data-ztu-enabled="true"] .student-session-schedule {
+  color: var(--ztu-ink) !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+}
+
+html[data-ztu-enabled="true"] .student-session-schedule .card,
+html[data-ztu-enabled="true"] .student-session-schedule .table-responsive,
+html[data-ztu-enabled="true"] .student-session-schedule .session-schedule-card,
+html[data-ztu-enabled="true"] .student-session-schedule > div {
+  background: var(--ztu-surface) !important;
+  border-color: var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  color: var(--ztu-ink) !important;
+  overflow-x: auto !important;
+}
+
+html[data-ztu-enabled="true"] .student-session-schedule table {
+  width: 100% !important;
+  margin: 0 !important;
+  border-collapse: collapse !important;
+  background: var(--ztu-surface) !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .student-session-schedule table thead th,
+html[data-ztu-enabled="true"] .student-session-schedule table thead td {
+  background: var(--ztu-surface-subtle) !important;
+  color: var(--ztu-ink) !important;
+  border-color: var(--ztu-border) !important;
+  font-weight: 700 !important;
+  padding: 10px 12px !important;
+}
+
+html[data-ztu-enabled="true"] .student-session-schedule table tbody td {
+  background: var(--ztu-surface) !important;
+  color: var(--ztu-ink) !important;
+  border-color: var(--ztu-border) !important;
+  padding: 11px 12px !important;
+  vertical-align: middle !important;
+}
+
+html[data-ztu-enabled="true"] .student-session-schedule table tbody tr:nth-child(even) td {
+  background: var(--ztu-surface-subtle) !important;
+}
+
+html[data-ztu-enabled="true"] .student-session-schedule table tbody tr:hover td {
+  background: var(--ztu-surface-hover) !important;
+}
+
+/* Override host dark/black inline or legacy text colors inside session schedule cells */
+html[data-ztu-enabled="true"] .student-session-schedule table tbody td :is(div, p, strong, b, span):not(.badge):not([class*="badge"]):not([class*="label"]):not([class*="pill"]):not([class*="tag"]):not([class*="type"]):not([class*="status"]) {
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .student-session-schedule table tbody td :is(small, .text-muted, .muted) {
+  color: var(--ztu-ink-secondary) !important;
+}
+
+html[data-ztu-enabled="true"] .student-session-schedule table tbody td a {
+  color: var(--ztu-blue) !important;
+}
+
+/* --------------------------------------------------------------------------
    8. ACKNOWLEDGEMENT, TRANSLITERATION, SETTINGS & EMPTY STATES
    -------------------------------------------------------------------------- */
 html[data-ztu-enabled="true"] .ack.h-100 {

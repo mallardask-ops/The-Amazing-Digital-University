@@ -27,14 +27,16 @@
   "host_permissions": [
     "https://cabinet.ztu.edu.ua/*",
     "https://newcabinet.ztu.edu.ua/*",
-    "https://cabinet.kai.edu.ua/*"
+    "https://cabinet.kai.edu.ua/*",
+    "https://cabinet.nau.edu.ua/*"
   ],
   "content_scripts": [
     {
       "matches": [
         "https://cabinet.ztu.edu.ua/*",
         "https://newcabinet.ztu.edu.ua/*",
-        "https://cabinet.kai.edu.ua/*"
+        "https://cabinet.kai.edu.ua/*",
+        "https://cabinet.nau.edu.ua/*"
       ],
       "js": [
         "scripts/themes.js",
@@ -52,7 +54,8 @@
       "matches": [
         "https://cabinet.ztu.edu.ua/*",
         "https://newcabinet.ztu.edu.ua/*",
-        "https://cabinet.kai.edu.ua/*"
+        "https://cabinet.kai.edu.ua/*",
+        "https://cabinet.nau.edu.ua/*"
       ],
       "js": [
         "scripts/icons.js",

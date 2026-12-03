@@ -187,6 +187,7 @@ const userscript = `// ==UserScript==
 // @match        https://cabinet.ztu.edu.ua/*
 // @match        https://newcabinet.ztu.edu.ua/*
 // @match        https://cabinet.kai.edu.ua/*
+// @match        https://cabinet.nau.edu.ua/*
 // @updateURL    https://github.com/${REPO_SLUG}/releases/latest/download/ztu-cabinet.user.js
 // @downloadURL  https://github.com/${REPO_SLUG}/releases/latest/download/ztu-cabinet.user.js
 // @run-at       document-start

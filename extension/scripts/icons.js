@@ -17,7 +17,7 @@
     <path d="M18 96H110L102 106H26L18 96Z" fill="#F59E0B"/>
   </svg>`;
 
-  const IS_KAI = typeof location !== 'undefined' && /(^|\.)kai\.edu\.ua$/i.test(location.hostname);
+  const IS_KAI = typeof location !== 'undefined' && /(^|\.)(kai|nau)\.edu\.ua$/i.test(location.hostname);
   const BRAND = IS_KAI
     ? {
         id: 'kai',
