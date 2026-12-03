@@ -536,17 +536,19 @@
           </div>
 
           <div class="ztu-studio__field" style="margin-top:14px">
-            <div class="ztu-studio__field-head"><span>Власний фон / Аніме-шпалери (URL)</span></div>
-            <input type="url" class="ztu-studio__input" id="ztu-bg-url" placeholder="https://example.com/wallpaper.jpg">
-            <div class="ztu-studio__field-head" style="margin-top:6px">
+            <div class="ztu-studio__field-head"><span>Власний фон / Аніме-шпалери</span></div>
+            <input type="url" class="ztu-studio__input" id="ztu-bg-url" placeholder="Пряме посилання (.jpg/.png/.webp) або завантажте файл">
+            <input type="file" id="ztu-bg-file" accept="image/*" hidden>
+            <div class="ztu-studio__btn-row" style="margin-top:6px">
+              <button type="button" class="ztu-studio__btn ztu-studio__btn--primary" id="ztu-upload-bg">Завантажити з ПК</button>
+              <button type="button" class="ztu-studio__btn" id="ztu-apply-bg">Застосувати URL</button>
+              <button type="button" class="ztu-studio__btn" id="ztu-clear-bg">Прибрати</button>
+            </div>
+            <div class="ztu-studio__field-head" style="margin-top:8px">
               <span>Затемнення фону (для читабельності)</span>
               <span class="ztu-studio__field-val" id="ztu-val-bgdim">65%</span>
             </div>
             <input type="range" class="ztu-studio__range" id="ztu-range-bgdim" min="10" max="95" step="5" value="65">
-            <div class="ztu-studio__btn-row" style="margin-top:6px">
-              <button type="button" class="ztu-studio__btn ztu-studio__btn--primary" id="ztu-apply-bg">Застосувати фон</button>
-              <button type="button" class="ztu-studio__btn" id="ztu-clear-bg">Прибрати фон</button>
-            </div>
           </div>
 
           <div class="ztu-studio__field" style="margin-top:16px">
@@ -800,20 +802,68 @@
     });
 
     const bgUrlInput = drawer.querySelector('#ztu-bg-url');
+    const bgFileInput = drawer.querySelector('#ztu-bg-file');
     const rangeBgDim = drawer.querySelector('#ztu-range-bgdim');
     const valBgDim = drawer.querySelector('#ztu-val-bgdim');
     rangeBgDim.addEventListener('input', () => {
       valBgDim.textContent = `${rangeBgDim.value}%`;
       saveCustomPatch({ bgDim: Number(rangeBgDim.value) });
     });
+
+    drawer.querySelector('#ztu-upload-bg').addEventListener('click', () => bgFileInput.click());
+    bgFileInput.addEventListener('change', () => {
+      const file = bgFileInput.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxW = 1920;
+            const maxH = 1080;
+            const scale = Math.min(1, maxW / img.width, maxH / img.height);
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.width * scale));
+            c.height = Math.max(1, Math.round(img.height * scale));
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            let dataUrl = c.toDataURL('image/webp', 0.84);
+            if (!dataUrl.startsWith('data:image/webp')) {
+              dataUrl = c.toDataURL('image/jpeg', 0.84);
+            }
+            saveCustomPatch({ bgImage: dataUrl, glass: Math.max(getWorkingCustom().glass, 8) });
+            showToast(`Шпалери «${file.name}» застосовано!`);
+          } catch {
+            showToast('Не вдалося обробити зображення');
+          }
+        };
+        img.onerror = () => showToast('Файл не є коректним зображенням');
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+      bgFileInput.value = '';
+    });
+
     drawer.querySelector('#ztu-apply-bg').addEventListener('click', () => {
       const raw = bgUrlInput.value.trim();
-      if (raw && !/^(https?:\/\/|data:image\/)/i.test(raw)) {
-        showToast('Введіть коректне посилання https://... на зображення');
+      if (!raw) {
+        saveCustomPatch({ bgImage: '' });
+        showToast('Фон прибрано');
         return;
       }
-      saveCustomPatch({ bgImage: raw, glass: Math.max(getWorkingCustom().glass, 8) });
-      showToast(raw ? 'Фон застосовано!' : 'Фон прибрано');
+      if (!/^(https?:\/\/|data:image\/)/i.test(raw)) {
+        showToast('Введіть коректне посилання https://... або завантажте файл з ПК');
+        return;
+      }
+      showToast('Перевіряю зображення...');
+      const probe = new Image();
+      probe.onload = () => {
+        saveCustomPatch({ bgImage: raw, glass: Math.max(getWorkingCustom().glass, 8) });
+        showToast('Фон застосовано!');
+      };
+      probe.onerror = () => {
+        showToast('Це не пряме посилання на картинку (.jpg/.png/.webp). Натисніть ПКМ по зображенню → «Копіювати адресу зображення» або завантажте файл з ПК.');
+      };
+      probe.src = raw;
     });
     drawer.querySelector('#ztu-clear-bg').addEventListener('click', () => {
       bgUrlInput.value = '';
@@ -907,7 +957,13 @@
       valFontScale.textContent = `${cfg.fontScale || 100}%`;
 
       fontSelect.value = cfg.font || 'montserrat';
-      bgUrlInput.value = cfg.bgImage || '';
+      if (cfg.bgImage && cfg.bgImage.startsWith('data:image/')) {
+        bgUrlInput.value = '';
+        bgUrlInput.placeholder = 'Локальний файл застосовано (натисніть «Прибрати» щоб скинути)';
+      } else {
+        bgUrlInput.value = cfg.bgImage || '';
+        bgUrlInput.placeholder = 'Пряме посилання (.jpg/.png/.webp) або завантажте файл';
+      }
       rangeBgDim.value = String(cfg.bgDim || 65);
       valBgDim.textContent = `${cfg.bgDim || 65}%`;
 

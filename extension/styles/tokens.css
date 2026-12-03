@@ -197,6 +197,11 @@ html[data-ztu-enabled="true"][data-ztu-has-bg="true"] body {
   background-attachment: fixed !important;
 }
 
+/* Let body gradient & custom wallpaper shine through layout wrappers */
+html[data-ztu-enabled="true"] :is(main.flex-shrink-0, .site-index, .site-index .site-content) {
+  background-color: transparent !important;
+}
+
 @supports (-webkit-touch-callout: none) {
   html[data-ztu-enabled="true"][data-ztu-has-bg="true"] body {
     background-attachment: scroll !important;

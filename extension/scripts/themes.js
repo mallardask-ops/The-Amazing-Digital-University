@@ -799,9 +799,10 @@
     }
     const allowedFx = ['none', 'sakura', 'stars', 'rain', 'snow', 'fireflies', 'matrix', 'bubbles', 'aurora'];
     const allowedGlow = ['none', 'subtle', 'vibrant'];
-    const bgImage = typeof raw.bgImage === 'string' && /^(https?:\/\/|data:image\/)/i.test(raw.bgImage.trim())
-      ? raw.bgImage.trim().slice(0, 2000)
-      : '';
+    const rawBg = typeof raw.bgImage === 'string' ? raw.bgImage.trim() : '';
+    const bgImage = /^data:image\/(png|jpe?g|webp|gif|avif);base64,/i.test(rawBg)
+      ? rawBg.slice(0, 3000000)
+      : (/^https?:\/\//i.test(rawBg) ? rawBg.slice(0, 2048) : '');
     const glow = allowedGlow.includes(raw.glow) ? raw.glow : 'none';
     const fallbackNeon = glow === 'vibrant' ? 75 : (glow === 'subtle' ? 35 : 0);
     return {

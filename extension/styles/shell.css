@@ -6,7 +6,7 @@ html[data-ztu-enabled="true"] main.flex-shrink-0 {
   height: auto !important;
   min-height: 100dvh;
   overflow: visible !important;
-  background-color: var(--ztu-canvas) !important;
+  background-color: transparent !important;
 }
 
 html[data-ztu-enabled="true"] main.flex-shrink-0 > .container {
@@ -50,7 +50,7 @@ html[data-ztu-enabled="true"] .site-index {
   gap: 0 !important;
   width: 100% !important;
   min-height: 100dvh !important;
-  background-color: var(--ztu-canvas) !important;
+  background-color: transparent !important;
 }
 
 /* ==========================================================================
@@ -549,7 +549,7 @@ html[data-ztu-enabled="true"] .site-index .site-content {
   margin: 0 0 0 var(--ztu-sidebar-width) !important;
   padding: 0 var(--ztu-content-pad) 40px !important;
   border-radius: 0 !important;
-  background-color: var(--ztu-canvas) !important;
+  background-color: transparent !important;
   color: var(--ztu-ink) !important;
   overflow: visible !important;
   transition: margin-left var(--ztu-dur-med) var(--ztu-ease);
