@@ -441,6 +441,7 @@
         <button type="button" class="ztu-studio__tab" role="tab" data-tab="colors" aria-selected="false">Кольори</button>
         <button type="button" class="ztu-studio__tab" role="tab" data-tab="fx" aria-selected="false">Фон і FX</button>
         <button type="button" class="ztu-studio__tab" role="tab" data-tab="style" aria-selected="false">Стиль</button>
+        <button type="button" class="ztu-studio__tab" role="tab" data-tab="panel" aria-selected="false">Панель</button>
       </div>
 
       <div class="ztu-studio__body">
@@ -604,11 +605,7 @@
               </div>
               <div class="ztu-studio__field">
                 <div class="ztu-studio__field-head"><span>Прозорість карток</span><span class="ztu-studio__field-val" id="ztu-val-opacity">100%</span></div>
-                <input type="range" class="ztu-studio__range" id="ztu-range-opacity" min="40" max="100" step="5" value="100">
-              </div>
-              <div class="ztu-studio__field">
-                <div class="ztu-studio__field-head"><span>Прозорість панелі Студії</span><span class="ztu-studio__field-val" id="ztu-val-studio-opacity">92%</span></div>
-                <input type="range" class="ztu-studio__range" id="ztu-range-studio-opacity" min="45" max="100" step="5" value="92">
+                <input type="range" class="ztu-studio__range" id="ztu-range-opacity" min="25" max="100" step="5" value="100">
               </div>
               <div class="ztu-studio__field">
                 <div class="ztu-studio__field-head"><span>Скляний ефект (Blur)</span><span class="ztu-studio__field-val" id="ztu-val-glass">0px</span></div>
@@ -672,6 +669,67 @@
             </div>
           </details>
         </section>
+
+        <!-- TAB 5: STUDIO PANEL CUSTOMIZATION -->
+        <section class="ztu-studio__panel" data-panel="panel" hidden>
+          <details class="ztu-acc" open>
+            <summary class="ztu-acc__sum">Швидкі стилі скла панелі</summary>
+            <div class="ztu-acc__body">
+              <div class="ztu-studio__chips" id="ztu-studio-presets">
+                <button type="button" class="ztu-studio__chip" data-spreset="crystal">Кришталь (35%)</button>
+                <button type="button" class="ztu-studio__chip" data-spreset="frosted">Матове скло (70%)</button>
+                <button type="button" class="ztu-studio__chip" data-spreset="solid">Щільна (100%)</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="ztu-acc" open>
+            <summary class="ztu-acc__sum">Прозорість і розмиття панелі</summary>
+            <div class="ztu-acc__body">
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head">
+                  <span>Прозорість панелі Студії</span>
+                  <span class="ztu-studio__field-val" id="ztu-val-studio-opacity">82%</span>
+                </div>
+                <input type="range" class="ztu-studio__range" id="ztu-range-studio-opacity" min="15" max="100" step="5" value="82">
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head">
+                  <span>Розмиття скла панелі (0px = чітке)</span>
+                  <span class="ztu-studio__field-val" id="ztu-val-studio-blur">10px</span>
+                </div>
+                <input type="range" class="ztu-studio__range" id="ztu-range-studio-blur" min="0" max="24" step="1" value="10">
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Фон сайту за панеллю</span></div>
+                <div class="ztu-studio__chips" id="ztu-studio-dim-chips">
+                  <button type="button" class="ztu-studio__chip" data-sdim="true" aria-pressed="true">Злегка затемнити</button>
+                  <button type="button" class="ztu-studio__chip" data-sdim="false" aria-pressed="false">Без затемнення</button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="ztu-acc" open>
+            <summary class="ztu-acc__sum">Розмір і положення панелі</summary>
+            <div class="ztu-acc__body">
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head">
+                  <span>Ширина панелі</span>
+                  <span class="ztu-studio__field-val" id="ztu-val-studio-width">410px</span>
+                </div>
+                <input type="range" class="ztu-studio__range" id="ztu-range-studio-width" min="340" max="520" step="10" value="410">
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Сторона відкриття</span></div>
+                <div class="ztu-studio__chips" id="ztu-studio-side-chips">
+                  <button type="button" class="ztu-studio__chip" data-sside="right" aria-pressed="true">Справа</button>
+                  <button type="button" class="ztu-studio__chip" data-sside="left" aria-pressed="false">Зліва</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
       </div>
     `;
 
@@ -699,7 +757,11 @@
         neonIntensity: active.neonIntensity ?? 0,
         glass: active.glass || 0,
         cardOpacity: active.cardOpacity ?? 100,
-        studioOpacity: active.studioOpacity ?? 92,
+        studioOpacity: active.studioOpacity ?? 82,
+        studioBlur: active.studioBlur ?? 10,
+        studioWidth: active.studioWidth || 410,
+        studioSide: active.studioSide || 'right',
+        studioDimBg: active.studioDimBg !== false,
         borderWidth: active.borderWidth || 1,
         uiMotion: active.uiMotion || 'smooth',
         radius: active.radius || 12,
@@ -972,6 +1034,39 @@
       saveCustomPatch({ studioOpacity: Number(rangeStudioOpacity.value) });
     });
 
+    const rangeStudioBlur = drawer.querySelector('#ztu-range-studio-blur');
+    const valStudioBlur = drawer.querySelector('#ztu-val-studio-blur');
+    rangeStudioBlur.addEventListener('input', () => {
+      valStudioBlur.textContent = `${rangeStudioBlur.value}px`;
+      saveCustomPatch({ studioBlur: Number(rangeStudioBlur.value) });
+    });
+
+    const rangeStudioWidth = drawer.querySelector('#ztu-range-studio-width');
+    const valStudioWidth = drawer.querySelector('#ztu-val-studio-width');
+    rangeStudioWidth.addEventListener('input', () => {
+      valStudioWidth.textContent = `${rangeStudioWidth.value}px`;
+      saveCustomPatch({ studioWidth: Number(rangeStudioWidth.value) });
+    });
+
+    const studioSideBox = drawer.querySelector('#ztu-studio-side-chips');
+    studioSideBox.querySelectorAll('[data-sside]').forEach((b) => {
+      b.addEventListener('click', () => saveCustomPatch({ studioSide: b.dataset.sside }));
+    });
+
+    const studioDimBox = drawer.querySelector('#ztu-studio-dim-chips');
+    studioDimBox.querySelectorAll('[data-sdim]').forEach((b) => {
+      b.addEventListener('click', () => saveCustomPatch({ studioDimBg: b.dataset.sdim === 'true' }));
+    });
+
+    drawer.querySelectorAll('#ztu-studio-presets [data-spreset]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const p = b.dataset.spreset;
+        if (p === 'crystal') saveCustomPatch({ studioOpacity: 35, studioBlur: 4, studioDimBg: false });
+        else if (p === 'frosted') saveCustomPatch({ studioOpacity: 70, studioBlur: 14, studioDimBg: true });
+        else saveCustomPatch({ studioOpacity: 100, studioBlur: 0, studioDimBg: true });
+      });
+    });
+
     const borderWBox = drawer.querySelector('#ztu-borderw-chips');
     borderWBox.querySelectorAll('[data-borderw]').forEach((b) => {
       b.addEventListener('click', () => saveCustomPatch({ borderWidth: Number(b.dataset.borderw) }));
@@ -1186,8 +1281,15 @@
       valGlass.textContent = `${cfg.glass || 0}px`;
       rangeOpacity.value = String(cfg.cardOpacity ?? 100);
       valOpacity.textContent = `${cfg.cardOpacity ?? 100}%`;
-      rangeStudioOpacity.value = String(cfg.studioOpacity ?? 92);
-      valStudioOpacity.textContent = `${cfg.studioOpacity ?? 92}%`;
+      rangeStudioOpacity.value = String(cfg.studioOpacity ?? 82);
+      valStudioOpacity.textContent = `${cfg.studioOpacity ?? 82}%`;
+      rangeStudioBlur.value = String(cfg.studioBlur ?? 10);
+      valStudioBlur.textContent = `${cfg.studioBlur ?? 10}px`;
+      rangeStudioWidth.value = String(cfg.studioWidth || 410);
+      valStudioWidth.textContent = `${cfg.studioWidth || 410}px`;
+      drawer.classList.toggle('is-left', cfg.studioSide === 'left');
+      studioSideBox.querySelectorAll('[data-sside]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sside === (cfg.studioSide || 'right'))));
+      studioDimBox.querySelectorAll('[data-sdim]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.sdim === 'true') === (cfg.studioDimBg !== false))));
       borderWBox.querySelectorAll('[data-borderw]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.borderw) === (cfg.borderWidth || 1))));
       motionBox.querySelectorAll('[data-motion]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.motion === (cfg.uiMotion || 'smooth'))));
       rangeRadius.value = String(cfg.radius || 12);

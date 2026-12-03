@@ -76,23 +76,32 @@ html[data-ztu-enabled="false"] #ztu-fx-canvas {
   right: 0;
   bottom: 0;
   z-index: 1210;
-  width: min(410px, 94vw);
+  width: min(var(--ztu-studio-width, 410px), 94vw);
   max-height: 100dvh;
   padding-bottom: env(safe-area-inset-bottom, 0px);
   display: flex;
   flex-direction: column;
   background: var(--ztu-studio-bg, var(--ztu-surface-solid, var(--ztu-surface)));
-  backdrop-filter: blur(16px) saturate(1.2);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(var(--ztu-studio-blur, 10px)) saturate(1.25);
+  -webkit-backdrop-filter: blur(var(--ztu-studio-blur, 10px)) saturate(1.25);
   color: var(--ztu-ink);
-  border-left: 1px solid var(--ztu-border);
-  box-shadow: var(--ztu-shadow-float);
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.08), var(--ztu-shadow-float);
   font-family: var(--ztu-font);
   transform: translateX(104%);
   transition: transform 240ms var(--ztu-ease);
 }
 
-.ztu-studio.is-open {
+.ztu-studio.is-left {
+  right: auto;
+  left: 0;
+  border-left: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  transform: translateX(-104%);
+}
+
+.ztu-studio.is-open,
+.ztu-studio.is-left.is-open {
   transform: translateX(0);
 }
 
@@ -145,24 +154,25 @@ html[data-ztu-enabled="false"] #ztu-fx-canvas {
 
 .ztu-studio__tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  padding: 8px 12px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--ztu-border);
-  background: var(--ztu-surface-subtle);
+  background: var(--ztu-studio-card-bg, var(--ztu-surface-subtle));
 }
 
 .ztu-studio__tab {
-  min-height: 34px;
-  padding: 6px 6px;
+  min-height: 32px;
+  padding: 5px 4px;
   border: 1px solid transparent;
   border-radius: var(--ztu-radius-control);
   background: transparent;
   color: var(--ztu-ink-secondary);
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
@@ -170,7 +180,7 @@ html[data-ztu-enabled="false"] #ztu-fx-canvas {
 .ztu-acc {
   border: 1px solid var(--ztu-border);
   border-radius: var(--ztu-radius-control);
-  background: var(--ztu-surface-subtle);
+  background: var(--ztu-studio-card-bg, var(--ztu-surface-subtle));
   overflow: hidden;
 }
 
@@ -223,7 +233,7 @@ html[data-ztu-enabled="false"] #ztu-fx-canvas {
   padding: 8px 10px;
   border-radius: var(--ztu-radius-control);
   border: 1px solid var(--ztu-border);
-  background: var(--ztu-surface-subtle);
+  background: var(--ztu-studio-card-bg, var(--ztu-surface-subtle));
 }
 
 .ztu-accent-dot {
@@ -297,7 +307,7 @@ html[data-ztu-enabled="false"] #ztu-fx-canvas {
   padding: 10px;
   border-radius: var(--ztu-radius-control);
   border: 1.5px solid var(--ztu-border);
-  background: var(--ztu-surface-subtle);
+  background: var(--ztu-studio-card-bg, var(--ztu-surface-subtle));
   color: var(--ztu-ink);
   text-align: left;
   font-family: inherit;
@@ -429,7 +439,7 @@ html[data-ztu-enabled="false"] #ztu-fx-canvas {
   padding: 7px 10px;
   border-radius: var(--ztu-radius-control);
   border: 1px solid var(--ztu-border);
-  background: var(--ztu-surface-subtle);
+  background: var(--ztu-studio-card-bg, var(--ztu-surface-subtle));
 }
 
 .ztu-color-row__label {

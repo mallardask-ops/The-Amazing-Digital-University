@@ -548,8 +548,12 @@
       ? clamp(custom.neonIntensity, 0, 100)
       : defaultNeon;
     const glass = useCustom && typeof custom.glass === 'number' ? clamp(custom.glass, 0, 20) : (base.glass || 0);
-    const cardOpacity = useCustom && typeof custom.cardOpacity === 'number' ? clamp(custom.cardOpacity, 40, 100) : 100;
-    const studioOpacity = useCustom && typeof custom.studioOpacity === 'number' ? clamp(custom.studioOpacity, 45, 100) : 92;
+    const cardOpacity = useCustom && typeof custom.cardOpacity === 'number' ? clamp(custom.cardOpacity, 25, 100) : 100;
+    const studioOpacity = useCustom && typeof custom.studioOpacity === 'number' ? clamp(custom.studioOpacity, 15, 100) : 82;
+    const studioBlur = useCustom && typeof custom.studioBlur === 'number' ? clamp(custom.studioBlur, 0, 24) : 10;
+    const studioWidth = useCustom && typeof custom.studioWidth === 'number' ? clamp(custom.studioWidth, 340, 520) : 410;
+    const studioSide = useCustom && custom.studioSide === 'left' ? 'left' : 'right';
+    const studioDimBg = useCustom && typeof custom.studioDimBg === 'boolean' ? custom.studioDimBg : true;
     const borderWidth = useCustom && custom.borderWidth === 2 ? 2 : 1;
     const uiMotion = useCustom && ['smooth', 'fast', 'off'].includes(custom.uiMotion) ? custom.uiMotion : 'smooth';
     const radius = useCustom && typeof custom.radius === 'number' ? clamp(custom.radius, 4, 20) : (base.radius || 12);
@@ -587,6 +591,10 @@
       glass,
       cardOpacity,
       studioOpacity,
+      studioBlur,
+      studioWidth,
+      studioSide,
+      studioDimBg,
       borderWidth,
       uiMotion,
       radius,
@@ -728,10 +736,12 @@
 
     const fontObj = FONTS[config.font] || FONTS.montserrat;
 
-    const studioAlpha = clamp((config.studioOpacity ?? 92) / 100, 0.45, 1);
+    const studioAlpha = clamp((config.studioOpacity ?? 82) / 100, 0.15, 1);
+    const studioCardAlpha = clamp(studioAlpha * 0.72, 0.12, 0.94);
     const studioBgRendered = studioAlpha < 1 ? rgba(surface, studioAlpha) : surface;
-    const studioHeadRendered = studioAlpha < 1 ? rgba(sidebarBg, clamp(studioAlpha + 0.04, 0.5, 1)) : sidebarBg;
-    const studioBackdropAlpha = studioAlpha < 0.88 ? 0.14 : 0.30;
+    const studioCardRendered = studioAlpha < 1 ? rgba(surfaceSubtle, studioCardAlpha) : surfaceSubtle;
+    const studioHeadRendered = studioAlpha < 1 ? rgba(sidebarBg, clamp(studioAlpha + 0.08, 0.25, 1)) : sidebarBg;
+    const studioBackdropAlpha = config.studioDimBg === false ? 0 : (studioAlpha < 0.75 ? 0.10 : 0.28);
 
     return {
       '--ztu-blue': accent,
@@ -770,7 +780,10 @@
       '--ztu-surface': surfaceRendered,
       '--ztu-surface-solid': surface,
       '--ztu-studio-bg': studioBgRendered,
+      '--ztu-studio-card-bg': studioCardRendered,
       '--ztu-studio-head': studioHeadRendered,
+      '--ztu-studio-blur': `${config.studioBlur ?? 10}px`,
+      '--ztu-studio-width': `${config.studioWidth || 410}px`,
       '--ztu-studio-backdrop': `rgba(8, 12, 22, ${studioBackdropAlpha})`,
       '--ztu-surface-subtle': surfaceSubtle,
       '--ztu-surface-hover': surfaceHover,
@@ -881,8 +894,12 @@
       glow,
       neonIntensity: typeof raw.neonIntensity === 'number' ? clamp(raw.neonIntensity, 0, 100) : fallbackNeon,
       glass: clamp(Number(raw.glass) || 0, 0, 20),
-      cardOpacity: typeof raw.cardOpacity === 'number' ? clamp(raw.cardOpacity, 40, 100) : 100,
-      studioOpacity: typeof raw.studioOpacity === 'number' ? clamp(raw.studioOpacity, 45, 100) : 92,
+      cardOpacity: typeof raw.cardOpacity === 'number' ? clamp(raw.cardOpacity, 25, 100) : 100,
+      studioOpacity: typeof raw.studioOpacity === 'number' ? clamp(raw.studioOpacity, 15, 100) : 82,
+      studioBlur: typeof raw.studioBlur === 'number' ? clamp(raw.studioBlur, 0, 24) : 10,
+      studioWidth: typeof raw.studioWidth === 'number' ? clamp(raw.studioWidth, 340, 520) : 410,
+      studioSide: raw.studioSide === 'left' ? 'left' : 'right',
+      studioDimBg: typeof raw.studioDimBg === 'boolean' ? raw.studioDimBg : true,
       borderWidth: raw.borderWidth === 2 ? 2 : 1,
       uiMotion: ['smooth', 'fast', 'off'].includes(raw.uiMotion) ? raw.uiMotion : 'smooth',
       radius: clamp(Number(raw.radius) || 12, 4, 20),
