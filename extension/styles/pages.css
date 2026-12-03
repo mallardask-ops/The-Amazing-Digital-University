@@ -384,7 +384,6 @@ html[data-ztu-enabled="true"] .personal-info input[type="submit"] {
    3. SCHEDULE (/student/schedule): Full-Width Scannable Weekly Grid
    -------------------------------------------------------------------------- */
 html[data-ztu-enabled="true"] #schedule,
-html[data-ztu-enabled="true"] #schedule > *,
 html[data-ztu-enabled="true"] #schedule .container,
 html[data-ztu-enabled="true"] #schedule .container-lg,
 html[data-ztu-enabled="true"] #schedule .container-xl,
@@ -394,13 +393,22 @@ html[data-ztu-enabled="true"] #schedule .schedule-wrapper,
 html[data-ztu-enabled="true"] #schedule .schedule-week-pane {
   width: 100% !important;
   max-width: 100% !important;
+  box-sizing: border-box !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
 }
 
 html[data-ztu-enabled="true"] #schedule .nav-container {
   display: flex !important;
+  flex-wrap: wrap !important;
   align-items: center !important;
   justify-content: space-between !important;
   gap: 12px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
   padding: 12px 16px !important;
   margin-bottom: 18px !important;
   background: var(--ztu-surface) !important;
@@ -500,7 +508,7 @@ html[data-ztu-enabled="true"] #schedule .schedule-list-week-days button.bg-stron
 html[data-ztu-enabled="true"] #schedule .schedule-list-week-days button.btn-strong-blue {
   background: var(--ztu-blue-deep) !important;
   border-color: var(--ztu-blue-deep) !important;
-  color: #FFFFFF !important;
+  color: var(--ztu-on-accent, #FFFFFF) !important;
 }
 
 html[data-ztu-enabled="true"] #schedule .schedule-list-content-pair {
