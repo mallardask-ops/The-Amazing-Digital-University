@@ -319,15 +319,16 @@
     }
 
     // 4. Build crisp Brand Header in Sidebar
+    const brand = icons.brand || { name: 'Житомирська політехніка', subtitle: 'Кабінет здобувача', crest: icons.crest };
     const inner = aside.querySelector('.menu-aside__inner');
     const brandBar = document.createElement('div');
     brandBar.className = 'ztu-brand-bar';
     brandBar.innerHTML = `
-      <a href="/student/schedule" class="ztu-brand-link" aria-label="Житомирська політехніка, на головну">
-        ${icons.crest}
+      <a href="/student/schedule" class="ztu-brand-link" aria-label="${brand.name}, на головну">
+        ${brand.crest}
         <span class="ztu-brand-text">
-          <span class="ztu-brand-name">Житомирська політехніка</span>
-          <span class="ztu-brand-sub">Кабінет здобувача</span>
+          <span class="ztu-brand-name">${brand.name}</span>
+          <span class="ztu-brand-sub">${brand.subtitle}</span>
         </span>
       </a>
       <button type="button" class="ztu-sidebar-collapse-btn" aria-label="Згорнути бокове меню" title="Згорнути меню">
@@ -443,7 +444,7 @@
       || {};
     const resolvedTitle = routeInfo.title || currentTitle || 'Кабінет здобувача';
     if (!document.title || !document.title.trim()) {
-      document.title = `${resolvedTitle} | Житомирська політехніка`;
+      document.title = `${resolvedTitle} | ${brand.name}`;
     }
 
     const groupText = aside.querySelector('#educationSelectButton .group-name')?.textContent?.trim() || '';
@@ -1288,16 +1289,17 @@
     loginBlock.dataset.ztuEnhanced = 'true';
 
     const icons = window.__ZTU_ICONS__;
+    const brandInfo = icons.brand || { name: 'Житомирська політехніка', subtitle: 'Кабінет здобувача', crest: icons.crest };
     const formHead = loginBlock.querySelector('.login-form__head');
     if (formHead) {
       const brand = document.createElement('div');
       brand.className = 'ztu-login-brand';
       brand.innerHTML = `
         <div class="ztu-login-brand__row">
-          ${icons.crest}
+          ${brandInfo.crest}
           <div>
-            <div class="ztu-login-brand__uni">Житомирська політехніка</div>
-            <h1 class="ztu-login-brand__title">Кабінет здобувача</h1>
+            <div class="ztu-login-brand__uni">${brandInfo.name}</div>
+            <h1 class="ztu-login-brand__title">${brandInfo.subtitle}</h1>
           </div>
         </div>
         <button type="button" class="ztu-theme-toggle" aria-label="Перемкнути тему"></button>
@@ -1342,6 +1344,7 @@
     box.dataset.ztuEnhanced = 'true';
 
     const icons = window.__ZTU_ICONS__;
+    const brandInfo = icons.brand || { name: 'Житомирська політехніка', crest: icons.crest };
     const bar = document.createElement('header');
     bar.className = 'ztu-standalone-bar';
     bar.innerHTML = `
@@ -1350,8 +1353,8 @@
         <span>Повернутися до кабінету</span>
       </a>
       <div class="ztu-standalone-bar__right">
-        ${icons.crest}
-        <span class="ztu-standalone-bar__uni">Житомирська політехніка</span>
+        ${brandInfo.crest}
+        <span class="ztu-standalone-bar__uni">${brandInfo.name}</span>
         <button type="button" class="ztu-theme-toggle" aria-label="Перемкнути тему"></button>
       </div>
     `;

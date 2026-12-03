@@ -10,6 +10,30 @@
     <rect x="22" y="103" width="84" height="6" rx="2" fill="#FFFFFF" fill-opacity="0.95"/>
   </svg>`;
 
+  const KAI_CREST = `<svg class="ztu-crest-svg" width="30" height="30" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+    <rect width="128" height="128" rx="22" fill="#0D2C6C"/>
+    <path d="M64 18L106 86H80L64 56L48 86H22L64 18Z" fill="#38BDF8"/>
+    <path d="M64 40L88 86H40L64 40Z" fill="#FFFFFF" fill-opacity="0.95"/>
+    <path d="M18 96H110L102 106H26L18 96Z" fill="#F59E0B"/>
+  </svg>`;
+
+  const IS_KAI = typeof location !== 'undefined' && /(^|\.)kai\.edu\.ua$/i.test(location.hostname);
+  const BRAND = IS_KAI
+    ? {
+        id: 'kai',
+        name: 'Київський авіаційний інститут',
+        shortName: 'КАІ',
+        subtitle: 'Кабінет здобувача',
+        crest: KAI_CREST
+      }
+    : {
+        id: 'ztu',
+        name: 'Житомирська політехніка',
+        shortName: 'ЖП',
+        subtitle: 'Кабінет здобувача',
+        crest: ZTU_CREST
+      };
+
   const ROUTE_ICONS = {
     '/student/schedule': wrap('<rect x="3" y="4" width="18" height="17"/><path d="M8 2v4M16 2v4M3 9h18M8 14h3M13 14h3M8 18h3"/>'),
     '/student/session': wrap('<path d="M4 19h16M7 15v-4M12 15V7M17 15v-6"/>'),
@@ -49,7 +73,9 @@
   };
 
   window.__ZTU_ICONS__ = {
-    crest: ZTU_CREST,
+    crest: BRAND.crest,
+    brand: BRAND,
+    crests: { ztu: ZTU_CREST, kai: KAI_CREST },
     ui: UI_ICONS,
     forRoute(href) {
       if (!href) return UI_ICONS.fallback;
