@@ -578,7 +578,9 @@
     const bgColor2 = useCustom && custom.bgColor2 ? normalizeHex(custom.bgColor2, colors.secondary) : colors.secondary;
     const bgAngle = useCustom && typeof custom.bgAngle === 'number' ? clamp(custom.bgAngle, 0, 360) : 145;
     const bgPatternOpacity = useCustom && typeof custom.bgPatternOpacity === 'number' ? clamp(custom.bgPatternOpacity, 15, 100) : 75;
-    const bgGradient = bgImage ? '' : (useCustom && custom.bgGradient === '' ? '' : (base.bgGradient || ''));
+    const bgGradient = (bgImage || bgPattern !== 'none')
+      ? ''
+      : (useCustom && custom.bgGradient === '' ? '' : (base.bgGradient || ''));
 
     const dark = isColorDark(colors.canvas);
 
@@ -812,9 +814,9 @@
 
       '--ztu-bg-c1': normalizeHex(config.bgColor1, accent),
       '--ztu-bg-c2': normalizeHex(config.bgColor2, secondary),
-      '--ztu-bg-c1-soft': rgba(normalizeHex(config.bgColor1, accent), dark ? 0.24 : 0.18),
-      '--ztu-bg-c2-soft': rgba(normalizeHex(config.bgColor2, secondary), dark ? 0.24 : 0.18),
-      '--ztu-bg-c1-line': rgba(normalizeHex(config.bgColor1, accent), dark ? 0.34 : 0.24),
+      '--ztu-bg-c1-soft': rgba(normalizeHex(config.bgColor1, accent), dark ? 0.42 : 0.30),
+      '--ztu-bg-c2-soft': rgba(normalizeHex(config.bgColor2, secondary), dark ? 0.42 : 0.30),
+      '--ztu-bg-c1-line': rgba(normalizeHex(config.bgColor1, accent), dark ? 0.46 : 0.32),
       '--ztu-bg-angle': `${clamp(config.bgAngle ?? 145, 0, 360)}deg`,
       '--ztu-bg-pattern-opacity': String((clamp(config.bgPatternOpacity ?? 75, 15, 100) / 100).toFixed(2)),
 
@@ -897,7 +899,7 @@
     const allowedGlow = ['none', 'subtle', 'vibrant'];
     const rawBg = typeof raw.bgImage === 'string' ? raw.bgImage.trim() : '';
     const bgImage = /^data:image\/(png|jpe?g|webp|gif|avif);base64,/i.test(rawBg)
-      ? rawBg.slice(0, 3000000)
+      ? rawBg.slice(0, 6000000)
       : (/^https?:\/\//i.test(rawBg) ? rawBg.slice(0, 2048) : '');
     const glow = allowedGlow.includes(raw.glow) ? raw.glow : 'none';
     const fallbackNeon = glow === 'vibrant' ? 75 : (glow === 'subtle' ? 35 : 0);

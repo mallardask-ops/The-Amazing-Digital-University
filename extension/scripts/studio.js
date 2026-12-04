@@ -1243,16 +1243,16 @@
         const img = new Image();
         img.onload = () => {
           try {
-            const maxW = 1920;
-            const maxH = 1080;
+            const maxW = 2560;
+            const maxH = 1440;
             const scale = Math.min(1, maxW / img.width, maxH / img.height);
             const c = document.createElement('canvas');
             c.width = Math.max(1, Math.round(img.width * scale));
             c.height = Math.max(1, Math.round(img.height * scale));
             c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-            let dataUrl = c.toDataURL('image/webp', 0.84);
+            let dataUrl = c.toDataURL('image/webp', 0.90);
             if (!dataUrl.startsWith('data:image/webp')) {
-              dataUrl = c.toDataURL('image/jpeg', 0.84);
+              dataUrl = c.toDataURL('image/jpeg', 0.90);
             }
             saveCustomPatch({ bgImage: dataUrl, glass: Math.max(getWorkingCustom().glass, 8) });
             showToast(`Шпалери «${file.name}» застосовано!`);
