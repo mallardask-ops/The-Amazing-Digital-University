@@ -212,37 +212,47 @@ html[data-ztu-enabled="true"][data-ztu-has-bg="true"] body::before {
 }
 
 /* Built-in procedural backgrounds (when no custom wallpaper image is set) */
+html[data-ztu-enabled="true"][data-ztu-has-bg="false"][data-ztu-bg-pattern="gradient"] body::before {
+  background-image: linear-gradient(var(--ztu-bg-angle, 145deg), var(--ztu-bg-c1-soft) 0%, var(--ztu-canvas) 52%, var(--ztu-bg-c2-soft) 100%);
+  background-size: 100% 100%;
+  opacity: var(--ztu-bg-pattern-opacity, 0.85);
+}
+
 html[data-ztu-enabled="true"][data-ztu-has-bg="false"][data-ztu-bg-pattern="cyber-grid"] body::before {
   background-image:
-    linear-gradient(to right, var(--ztu-blue-ring) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--ztu-blue-ring) 1px, transparent 1px),
-    radial-gradient(circle at 50% 18%, var(--ztu-blue-soft), transparent 62%);
+    linear-gradient(to right, var(--ztu-bg-c1-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ztu-bg-c1-line) 1px, transparent 1px),
+    radial-gradient(circle at 50% 18%, var(--ztu-bg-c2-soft), transparent 62%);
   background-size: 44px 44px, 44px 44px, 100% 100%;
   background-repeat: repeat, repeat, no-repeat;
-  opacity: 0.72;
+  opacity: var(--ztu-bg-pattern-opacity, 0.75);
 }
 
 html[data-ztu-enabled="true"][data-ztu-has-bg="false"][data-ztu-bg-pattern="anime-sky"] body::before {
   background-image:
-    radial-gradient(circle at 20% 18%, var(--ztu-blue-ring), transparent 46%),
-    radial-gradient(circle at 82% 80%, var(--ztu-orange-soft), transparent 52%),
-    linear-gradient(160deg, var(--ztu-sidebar-bg-solid, var(--ztu-canvas)) 0%, var(--ztu-canvas) 55%, var(--ztu-blue-soft) 100%);
+    radial-gradient(circle at 20% 18%, var(--ztu-bg-c1-soft), transparent 48%),
+    radial-gradient(circle at 82% 80%, var(--ztu-bg-c2-soft), transparent 54%),
+    linear-gradient(var(--ztu-bg-angle, 160deg), var(--ztu-sidebar-bg-solid, var(--ztu-canvas)) 0%, var(--ztu-canvas) 55%, var(--ztu-bg-c1-soft) 100%);
   background-size: 100% 100%;
+  opacity: var(--ztu-bg-pattern-opacity, 0.9);
 }
 
 html[data-ztu-enabled="true"][data-ztu-has-bg="false"][data-ztu-bg-pattern="dots"] body::before {
-  background-image: radial-gradient(var(--ztu-blue-ring) 1.4px, transparent 1.4px);
-  background-size: 20px 20px;
-  background-repeat: repeat;
-  opacity: 0.75;
+  background-image:
+    radial-gradient(var(--ztu-bg-c1-line) 1.6px, transparent 1.6px),
+    radial-gradient(circle at 80% 20%, var(--ztu-bg-c2-soft), transparent 55%);
+  background-size: 20px 20px, 100% 100%;
+  background-repeat: repeat, no-repeat;
+  opacity: var(--ztu-bg-pattern-opacity, 0.8);
 }
 
 html[data-ztu-enabled="true"][data-ztu-has-bg="false"][data-ztu-bg-pattern="waves"] body::before {
   background-image:
-    radial-gradient(120% 60% at 15% 0%, var(--ztu-blue-soft) 0%, transparent 62%),
-    radial-gradient(110% 55% at 88% 100%, var(--ztu-orange-soft) 0%, transparent 60%),
-    repeating-linear-gradient(-25deg, transparent 0 36px, var(--ztu-blue-soft) 36px 38px);
+    radial-gradient(120% 60% at 15% 0%, var(--ztu-bg-c1-soft) 0%, transparent 62%),
+    radial-gradient(110% 55% at 88% 100%, var(--ztu-bg-c2-soft) 0%, transparent 60%),
+    repeating-linear-gradient(var(--ztu-bg-angle, -25deg), transparent 0 36px, var(--ztu-bg-c1-line) 36px 38px);
   background-size: 100% 100%;
+  opacity: var(--ztu-bg-pattern-opacity, 0.8);
 }
 
 /* Dimming & cinematic vignette overlay above wallpaper/pattern, behind UI */

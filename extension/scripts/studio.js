@@ -544,14 +544,43 @@
                 <button type="button" class="ztu-studio__btn" id="ztu-clear-bg">Прибрати</button>
               </div>
               <div class="ztu-studio__field">
-                <div class="ztu-studio__field-head"><span>Вбудований патерн</span></div>
+                <div class="ztu-studio__field-head"><span>Вбудований патерн / градієнт</span></div>
                 <div class="ztu-studio__chips" id="ztu-bgpattern-chips">
                   <button type="button" class="ztu-studio__chip" data-bgpattern="none" aria-pressed="true">Колір теми</button>
+                  <button type="button" class="ztu-studio__chip" data-bgpattern="gradient" aria-pressed="false">Градієнт</button>
                   <button type="button" class="ztu-studio__chip" data-bgpattern="cyber-grid" aria-pressed="false">Кібер-сітка</button>
                   <button type="button" class="ztu-studio__chip" data-bgpattern="anime-sky" aria-pressed="false">Сутінки</button>
                   <button type="button" class="ztu-studio__chip" data-bgpattern="dots" aria-pressed="false">Манга-крапки</button>
                   <button type="button" class="ztu-studio__chip" data-bgpattern="waves" aria-pressed="false">Неон-хвилі</button>
                 </div>
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Швидкі кольори фону (1 клік)</span></div>
+                <div class="ztu-accent-swatches" id="ztu-bg-swatches"></div>
+              </div>
+              <div class="ztu-color-list">
+                <div class="ztu-color-row">
+                  <span class="ztu-color-row__label">Колір фону 1</span>
+                  <div class="ztu-color-row__controls">
+                    <input type="text" class="ztu-color-row__hex" id="ztu-bgc1-hex" maxlength="7" aria-label="Колір фону 1 HEX">
+                    <input type="color" class="ztu-color-row__picker" id="ztu-bgc1-pick" aria-label="Колір фону 1">
+                  </div>
+                </div>
+                <div class="ztu-color-row">
+                  <span class="ztu-color-row__label">Колір фону 2</span>
+                  <div class="ztu-color-row__controls">
+                    <input type="text" class="ztu-color-row__hex" id="ztu-bgc2-hex" maxlength="7" aria-label="Колір фону 2 HEX">
+                    <input type="color" class="ztu-color-row__picker" id="ztu-bgc2-pick" aria-label="Колір фону 2">
+                  </div>
+                </div>
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Кут градієнта / хвиль</span><span class="ztu-studio__field-val" id="ztu-val-bgangle">145°</span></div>
+                <input type="range" class="ztu-studio__range" id="ztu-range-bgangle" min="0" max="360" step="15" value="145">
+              </div>
+              <div class="ztu-studio__field">
+                <div class="ztu-studio__field-head"><span>Яскравість патерну фону</span><span class="ztu-studio__field-val" id="ztu-val-bgpop">75%</span></div>
+                <input type="range" class="ztu-studio__range" id="ztu-range-bgpop" min="15" max="100" step="5" value="75">
               </div>
               <div class="ztu-studio__field">
                 <div class="ztu-studio__field-head"><span>Позиція шпалер</span></div>
@@ -775,7 +804,11 @@
         bgScale: active.bgScale || 100,
         bgVignette: active.bgVignette || 0,
         bgPos: active.bgPos || 'center center',
-        bgPattern: active.bgPattern || 'none'
+        bgPattern: active.bgPattern || 'none',
+        bgColor1: active.bgColor1 || active.colors.accent,
+        bgColor2: active.bgColor2 || active.colors.secondary,
+        bgAngle: active.bgAngle ?? 145,
+        bgPatternOpacity: active.bgPatternOpacity ?? 75
       };
     };
 
@@ -1103,7 +1136,66 @@
     const bgUrlInput = drawer.querySelector('#ztu-bg-url');
     const bgFileInput = drawer.querySelector('#ztu-bg-file');
     const bgPatternBox = drawer.querySelector('#ztu-bgpattern-chips');
+    const bgSwatchesBox = drawer.querySelector('#ztu-bg-swatches');
+    const bgC1Hex = drawer.querySelector('#ztu-bgc1-hex');
+    const bgC1Pick = drawer.querySelector('#ztu-bgc1-pick');
+    const bgC2Hex = drawer.querySelector('#ztu-bgc2-hex');
+    const bgC2Pick = drawer.querySelector('#ztu-bgc2-pick');
+    const rangeBgAngle = drawer.querySelector('#ztu-range-bgangle');
+    const valBgAngle = drawer.querySelector('#ztu-val-bgangle');
+    const rangeBgPop = drawer.querySelector('#ztu-range-bgpop');
+    const valBgPop = drawer.querySelector('#ztu-val-bgpop');
     const bgPosBox = drawer.querySelector('#ztu-bgpos-chips');
+
+    const ensurePatternVisible = () => {
+      const cur = getWorkingCustom();
+      return cur.bgPattern === 'none' ? 'gradient' : cur.bgPattern;
+    };
+
+    QUICK_ACCENTS.forEach((sw) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'ztu-accent-dot';
+      dot.style.background = `linear-gradient(135deg, ${sw.hex} 50%, ${sw.sec} 50%)`;
+      dot.title = `Фон: ${sw.name}`;
+      dot.setAttribute('aria-label', `Фон ${sw.name}`);
+      dot.addEventListener('click', () => {
+        saveCustomPatch({ bgImage: '', bgPattern: ensurePatternVisible(), bgColor1: sw.hex, bgColor2: sw.sec });
+        showToast(`Кольори фону: ${sw.name}`);
+      });
+      bgSwatchesBox.appendChild(dot);
+    });
+
+    bgC1Pick.addEventListener('input', () => {
+      const val = bgC1Pick.value.toUpperCase();
+      bgC1Hex.value = val;
+      saveCustomPatch({ bgImage: '', bgPattern: ensurePatternVisible(), bgColor1: val });
+    });
+    bgC1Hex.addEventListener('change', () => {
+      const val = T.normalizeHex(bgC1Hex.value, bgC1Pick.value);
+      bgC1Hex.value = val;
+      bgC1Pick.value = val;
+      saveCustomPatch({ bgImage: '', bgPattern: ensurePatternVisible(), bgColor1: val });
+    });
+    bgC2Pick.addEventListener('input', () => {
+      const val = bgC2Pick.value.toUpperCase();
+      bgC2Hex.value = val;
+      saveCustomPatch({ bgImage: '', bgPattern: ensurePatternVisible(), bgColor2: val });
+    });
+    bgC2Hex.addEventListener('change', () => {
+      const val = T.normalizeHex(bgC2Hex.value, bgC2Pick.value);
+      bgC2Hex.value = val;
+      bgC2Pick.value = val;
+      saveCustomPatch({ bgImage: '', bgPattern: ensurePatternVisible(), bgColor2: val });
+    });
+    rangeBgAngle.addEventListener('input', () => {
+      valBgAngle.textContent = `${rangeBgAngle.value}°`;
+      saveCustomPatch({ bgImage: '', bgPattern: ensurePatternVisible(), bgAngle: Number(rangeBgAngle.value) });
+    });
+    rangeBgPop.addEventListener('input', () => {
+      valBgPop.textContent = `${rangeBgPop.value}%`;
+      saveCustomPatch({ bgPatternOpacity: Number(rangeBgPop.value) });
+    });
     const rangeBgDim = drawer.querySelector('#ztu-range-bgdim');
     const valBgDim = drawer.querySelector('#ztu-val-bgdim');
     const rangeBgBlur = drawer.querySelector('#ztu-range-bgblur');
@@ -1324,6 +1416,16 @@
       valBgVig.textContent = `${cfg.bgVignette || 0}%`;
       bgPatternBox.querySelectorAll('[data-bgpattern]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bgpattern === (cfg.bgPattern || 'none'))));
       bgPosBox.querySelectorAll('[data-bgpos]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bgpos === (cfg.bgPos || 'center center'))));
+      const c1 = T.normalizeHex(cfg.bgColor1, cfg.colors.accent);
+      const c2 = T.normalizeHex(cfg.bgColor2, cfg.colors.secondary);
+      bgC1Hex.value = c1;
+      bgC1Pick.value = c1;
+      bgC2Hex.value = c2;
+      bgC2Pick.value = c2;
+      rangeBgAngle.value = String(cfg.bgAngle ?? 145);
+      valBgAngle.textContent = `${cfg.bgAngle ?? 145}°`;
+      rangeBgPop.value = String(cfg.bgPatternOpacity ?? 75);
+      valBgPop.textContent = `${cfg.bgPatternOpacity ?? 75}%`;
 
       renderPresets();
       fxEngine.sync();

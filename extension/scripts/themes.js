@@ -572,8 +572,12 @@
     const bgVignette = useCustom && typeof custom.bgVignette === 'number' ? clamp(custom.bgVignette, 0, 100) : 0;
     const allowedPos = ['center center', 'center top', 'center bottom', 'left center', 'right center'];
     const bgPos = useCustom && allowedPos.includes(custom.bgPos) ? custom.bgPos : 'center center';
-    const allowedPatterns = ['none', 'cyber-grid', 'anime-sky', 'dots', 'waves'];
+    const allowedPatterns = ['none', 'gradient', 'cyber-grid', 'anime-sky', 'dots', 'waves'];
     const bgPattern = useCustom && allowedPatterns.includes(custom.bgPattern) ? custom.bgPattern : 'none';
+    const bgColor1 = useCustom && custom.bgColor1 ? normalizeHex(custom.bgColor1, colors.accent) : colors.accent;
+    const bgColor2 = useCustom && custom.bgColor2 ? normalizeHex(custom.bgColor2, colors.secondary) : colors.secondary;
+    const bgAngle = useCustom && typeof custom.bgAngle === 'number' ? clamp(custom.bgAngle, 0, 360) : 145;
+    const bgPatternOpacity = useCustom && typeof custom.bgPatternOpacity === 'number' ? clamp(custom.bgPatternOpacity, 15, 100) : 75;
     const bgGradient = bgImage ? '' : (useCustom && custom.bgGradient === '' ? '' : (base.bgGradient || ''));
 
     const dark = isColorDark(colors.canvas);
@@ -609,6 +613,10 @@
       bgVignette,
       bgPos,
       bgPattern,
+      bgColor1,
+      bgColor2,
+      bgAngle,
+      bgPatternOpacity,
       bgGradient
     };
   };
@@ -802,6 +810,14 @@
       '--ztu-border': border,
       '--ztu-border-control': borderControl,
 
+      '--ztu-bg-c1': normalizeHex(config.bgColor1, accent),
+      '--ztu-bg-c2': normalizeHex(config.bgColor2, secondary),
+      '--ztu-bg-c1-soft': rgba(normalizeHex(config.bgColor1, accent), dark ? 0.24 : 0.18),
+      '--ztu-bg-c2-soft': rgba(normalizeHex(config.bgColor2, secondary), dark ? 0.24 : 0.18),
+      '--ztu-bg-c1-line': rgba(normalizeHex(config.bgColor1, accent), dark ? 0.34 : 0.24),
+      '--ztu-bg-angle': `${clamp(config.bgAngle ?? 145, 0, 360)}deg`,
+      '--ztu-bg-pattern-opacity': String((clamp(config.bgPatternOpacity ?? 75, 15, 100) / 100).toFixed(2)),
+
       '--ztu-radius-panel': `${rPanel}px`,
       '--ztu-radius-control': `${rControl}px`,
       '--ztu-radius-tag': `${rTag}px`,
@@ -913,7 +929,11 @@
       bgScale: clamp(Number(raw.bgScale) || 100, 100, 150),
       bgVignette: clamp(Number(raw.bgVignette) || 0, 0, 100),
       bgPos: ['center center', 'center top', 'center bottom', 'left center', 'right center'].includes(raw.bgPos) ? raw.bgPos : 'center center',
-      bgPattern: ['none', 'cyber-grid', 'anime-sky', 'dots', 'waves'].includes(raw.bgPattern) ? raw.bgPattern : 'none'
+      bgPattern: ['none', 'gradient', 'cyber-grid', 'anime-sky', 'dots', 'waves'].includes(raw.bgPattern) ? raw.bgPattern : 'none',
+      bgColor1: typeof raw.bgColor1 === 'string' ? normalizeHex(raw.bgColor1, '#00E5FF') : '',
+      bgColor2: typeof raw.bgColor2 === 'string' ? normalizeHex(raw.bgColor2, '#FF2A85') : '',
+      bgAngle: typeof raw.bgAngle === 'number' ? clamp(raw.bgAngle, 0, 360) : 145,
+      bgPatternOpacity: typeof raw.bgPatternOpacity === 'number' ? clamp(raw.bgPatternOpacity, 15, 100) : 75
     };
   };
 
