@@ -413,6 +413,10 @@
             ctx.globalAlpha = p.alpha;
             ctx.fillStyle = p.alt ? secondary : accent;
             ctx.fillRect(p.x, p.y, p.bw, p.bh);
+            // RGB chromatic split echo bar
+            ctx.globalAlpha = p.alpha * 0.55;
+            ctx.fillStyle = p.alt ? accent : '#FF2A55';
+            ctx.fillRect(p.x + 4, p.y + 1.5, p.bw * 0.72, p.bh * 0.8);
           }
         }
         ctx.globalAlpha = 1;

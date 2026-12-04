@@ -359,6 +359,63 @@ html[data-ztu-enabled="true"] .menu-aside :is(a, button):focus-visible {
   outline-offset: 2px !important;
 }
 
+/* Signature Cyberpunk 2077 Night City HUD Styling */
+html[data-ztu-enabled="true"][data-ztu-preset="cyberpunk-2077"] body {
+  background-size: 40px 40px, 40px 40px, 100% 100%, 100% 100% !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-preset="cyberpunk-2077"] .ztu-topbar {
+  border-bottom: 2px solid #FCEE0A !important;
+  box-shadow: 0 2px 18px -6px rgba(252, 238, 10, 0.45) !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-preset="cyberpunk-2077"] .menu-aside {
+  border-right: 2px solid rgba(0, 240, 255, 0.42) !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-preset="cyberpunk-2077"] .menu-aside .menu-link.active {
+  background: linear-gradient(90deg, rgba(252, 238, 10, 0.22), rgba(0, 240, 255, 0.08)) !important;
+  color: #FCEE0A !important;
+  border-left: 3px solid #FCEE0A !important;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+}
+
+html[data-ztu-enabled="true"][data-ztu-preset="cyberpunk-2077"] :is(.ztu-page-title, .inp-view__title, #schedule h1, #schedule h2) {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-shadow: -1.5px 0 rgba(0, 240, 255, 0.75), 1.5px 0 rgba(255, 42, 85, 0.75) !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-preset="cyberpunk-2077"] :is(
+  #schedule .pair-card,
+  .ztu-gpa-stat,
+  .point-item,
+  .sfee-summary
+) {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+  border-color: rgba(0, 240, 255, 0.32) !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-preset="cyberpunk-2077"] :is(
+  #schedule .pair-card:hover,
+  .point-item:hover
+) {
+  border-color: #FCEE0A !important;
+  box-shadow: 0 0 16px -4px rgba(252, 238, 10, 0.45) !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-preset="cyberpunk-2077"] :is(
+  .site-content .btn-primary,
+  .ztu-studio-trigger:hover,
+  #schedule .table-list-btn.active
+) {
+  background-color: #FCEE0A !important;
+  border-color: #FCEE0A !important;
+  color: #09090E !important;
+  font-weight: 800 !important;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
+}
+
 /* Respect prefers-reduced-motion globally */
 @media (prefers-reduced-motion: reduce) {
   html[data-ztu-enabled="true"] *,

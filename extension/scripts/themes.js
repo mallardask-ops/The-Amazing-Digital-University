@@ -982,18 +982,19 @@
       fx: 'glitch',
       glow: 'vibrant',
       glass: 6,
-      radius: 6,
+      radius: 4,
+      borderWidth: 2,
       font: 'jetbrains',
-      bgGradient: 'radial-gradient(circle at 86% 12%, rgba(252,238,10,0.16), transparent 44%), radial-gradient(circle at 14% 88%, rgba(0,240,255,0.16), transparent 46%)',
+      bgGradient: 'linear-gradient(to right, rgba(252,238,10,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,240,255,0.05) 1px, transparent 1px), radial-gradient(circle at 86% 12%, rgba(252,238,10,0.16), transparent 44%), radial-gradient(circle at 14% 88%, rgba(0,240,255,0.16), transparent 46%)',
       colors: {
-        canvas: '#0A0A0F',
-        surface: '#13131E',
-        sidebarBg: '#07070C',
+        canvas: '#09090E',
+        surface: '#12121D',
+        sidebarBg: '#06060B',
         accent: '#FCEE0A',
         secondary: '#00F0FF',
         ink: '#F8FAFC',
         inkSecondary: '#B8C1D6',
-        border: '#2B2B45',
+        border: '#2E2D4A',
         success: '#39FF88',
         danger: '#FF2A55'
       }
@@ -1130,7 +1131,9 @@
     const studioWidth = useCustom && typeof custom.studioWidth === 'number' ? clamp(custom.studioWidth, 340, 520) : 410;
     const studioSide = useCustom && custom.studioSide === 'left' ? 'left' : 'right';
     const studioDimBg = useCustom && typeof custom.studioDimBg === 'boolean' ? custom.studioDimBg : true;
-    const borderWidth = useCustom && custom.borderWidth === 2 ? 2 : 1;
+    const borderWidth = useCustom && (custom.borderWidth === 1 || custom.borderWidth === 2)
+      ? custom.borderWidth
+      : (base.borderWidth || 1);
     const uiMotion = useCustom && ['smooth', 'fast', 'off'].includes(custom.uiMotion) ? custom.uiMotion : 'smooth';
     const radius = useCustom && typeof custom.radius === 'number' ? clamp(custom.radius, 4, 20) : (base.radius || 12);
     const contentWidth = useCustom && typeof custom.contentWidth === 'number'
