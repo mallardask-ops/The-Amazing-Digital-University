@@ -225,29 +225,38 @@ html[data-ztu-enabled="false"] #ztu-fx-canvas {
   border-top: 1px solid var(--ztu-border);
 }
 
-/* 1-click Quick Accent Swatches */
+/* 1-click Quick Accent & Background Swatches */
 .ztu-accent-swatches {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
   gap: 7px;
-  padding: 8px 10px;
+  padding: 8px;
   border-radius: var(--ztu-radius-control);
   border: 1px solid var(--ztu-border);
   background: var(--ztu-studio-card-bg, var(--ztu-surface-subtle));
 }
 
 .ztu-accent-dot {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.25);
+  position: relative;
+  width: 100% !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 7px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.24) !important;
+  background-clip: border-box !important;
+  background-origin: border-box !important;
+  overflow: hidden !important;
   cursor: pointer;
-  transition: transform 130ms ease, box-shadow 130ms ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 2px 8px -2px rgba(0, 0, 0, 0.35);
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
 }
 
 .ztu-accent-dot:hover {
-  transform: scale(1.16);
-  box-shadow: 0 0 0 2px var(--ztu-ink);
+  transform: translateY(-2px) scale(1.04);
+  border-color: #FFFFFF !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 4px 12px -2px rgba(0, 0, 0, 0.5);
 }
 
 .ztu-studio__filter-row {

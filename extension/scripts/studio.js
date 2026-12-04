@@ -935,7 +935,7 @@
       const dot = document.createElement('button');
       dot.type = 'button';
       dot.className = 'ztu-accent-dot';
-      dot.style.background = `linear-gradient(135deg, ${sw.hex} 50%, ${sw.sec} 50%)`;
+      dot.style.background = `linear-gradient(135deg, ${sw.hex} 0%, ${sw.sec} 100%)`;
       dot.title = `${sw.name} (${sw.hex})`;
       dot.setAttribute('aria-label', sw.name);
       dot.addEventListener('click', () => {
@@ -1156,7 +1156,7 @@
       const dot = document.createElement('button');
       dot.type = 'button';
       dot.className = 'ztu-accent-dot';
-      dot.style.background = `linear-gradient(135deg, ${sw.hex} 50%, ${sw.sec} 50%)`;
+      dot.style.background = `linear-gradient(135deg, ${sw.hex} 0%, ${sw.sec} 100%)`;
       dot.title = `Фон: ${sw.name}`;
       dot.setAttribute('aria-label', `Фон ${sw.name}`);
       dot.addEventListener('click', () => {
