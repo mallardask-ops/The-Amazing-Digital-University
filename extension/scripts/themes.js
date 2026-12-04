@@ -492,6 +492,102 @@
         danger: '#E76F51'
       }
     },
+    {
+      id: 'matcha-light',
+      name: 'Матча Латте (Світла)',
+      category: 'classic',
+      mode: 'light',
+      fx: 'fireflies',
+      glow: 'none',
+      glass: 4,
+      radius: 14,
+      font: 'nunito',
+      bgGradient: 'radial-gradient(circle at 86% 14%, rgba(132,186,120,0.22), transparent 50%)',
+      colors: {
+        canvas: '#F3F7EE',
+        surface: '#FFFFFF',
+        sidebarBg: '#233B27',
+        accent: '#3F7D4C',
+        secondary: '#D97706',
+        ink: '#1A291D',
+        inkSecondary: '#526656',
+        border: '#D5E2CC',
+        success: '#2E8B57',
+        danger: '#D93B3B'
+      }
+    },
+    {
+      id: 'lavender-dream',
+      name: 'Лавандовий Сон',
+      category: 'classic',
+      mode: 'light',
+      fx: 'bubbles',
+      glow: 'subtle',
+      glass: 6,
+      radius: 16,
+      font: 'comfortaa',
+      bgGradient: 'radial-gradient(circle at 18% 16%, rgba(167,139,250,0.22), transparent 48%), radial-gradient(circle at 86% 82%, rgba(244,114,182,0.18), transparent 48%)',
+      colors: {
+        canvas: '#F6F3FF',
+        surface: '#FFFFFF',
+        sidebarBg: '#2E1F54',
+        accent: '#7C3AED',
+        secondary: '#EC4899',
+        ink: '#201538',
+        inkSecondary: '#5E4D80',
+        border: '#E1D6FA',
+        success: '#16A34A',
+        danger: '#E11D48'
+      }
+    },
+    {
+      id: 'royal-gold',
+      name: 'Чорне Золото (Luxury)',
+      category: 'classic',
+      mode: 'dark',
+      fx: 'stars',
+      glow: 'subtle',
+      glass: 4,
+      radius: 10,
+      font: 'montserrat',
+      bgGradient: 'radial-gradient(circle at 84% 12%, rgba(245,196,81,0.16), transparent 48%)',
+      colors: {
+        canvas: '#0A0907',
+        surface: '#14120E',
+        sidebarBg: '#070605',
+        accent: '#F5C451',
+        secondary: '#F59E0B',
+        ink: '#FAF5E8',
+        inkSecondary: '#C8BDA3',
+        border: '#302A1D',
+        success: '#4ADE80',
+        danger: '#F87171'
+      }
+    },
+    {
+      id: 'arctic-ice',
+      name: 'Арктичний Лід',
+      category: 'classic',
+      mode: 'light',
+      fx: 'snow',
+      glow: 'none',
+      glass: 8,
+      radius: 14,
+      font: 'montserrat',
+      bgGradient: 'radial-gradient(circle at 82% 14%, rgba(56,189,248,0.20), transparent 50%)',
+      colors: {
+        canvas: '#EFF6FC',
+        surface: '#FFFFFF',
+        sidebarBg: '#0F2B46',
+        accent: '#0284C7',
+        secondary: '#0D9488',
+        ink: '#0F2233',
+        inkSecondary: '#4B667D',
+        border: '#CFE0EE',
+        success: '#0F9D58',
+        danger: '#DC2626'
+      }
+    },
 
     // --- ANIME PRESETS ---
     {
@@ -876,6 +972,102 @@
         border: '#342429',
         success: '#4ADE80',
         danger: '#FF2E3B'
+      }
+    },
+    {
+      id: 'cyberpunk-2077',
+      name: 'Cyberpunk 2077 (Night City)',
+      category: 'anime',
+      mode: 'dark',
+      fx: 'glitch',
+      glow: 'vibrant',
+      glass: 6,
+      radius: 6,
+      font: 'jetbrains',
+      bgGradient: 'radial-gradient(circle at 86% 12%, rgba(252,238,10,0.16), transparent 44%), radial-gradient(circle at 14% 88%, rgba(0,240,255,0.16), transparent 46%)',
+      colors: {
+        canvas: '#0A0A0F',
+        surface: '#13131E',
+        sidebarBg: '#07070C',
+        accent: '#FCEE0A',
+        secondary: '#00F0FF',
+        ink: '#F8FAFC',
+        inkSecondary: '#B8C1D6',
+        border: '#2B2B45',
+        success: '#39FF88',
+        danger: '#FF2A55'
+      }
+    },
+    {
+      id: 'netrunner',
+      name: 'Netrunner (Blackwall)',
+      category: 'anime',
+      mode: 'dark',
+      fx: 'netrunner',
+      glow: 'vibrant',
+      glass: 8,
+      radius: 8,
+      font: 'jetbrains',
+      bgGradient: 'radial-gradient(circle at 82% 14%, rgba(255,46,84,0.22), transparent 46%), radial-gradient(circle at 16% 86%, rgba(0,240,255,0.14), transparent 48%)',
+      colors: {
+        canvas: '#07080D',
+        surface: '#10121C',
+        sidebarBg: '#05060A',
+        accent: '#FF2E54',
+        secondary: '#00F0FF',
+        ink: '#F4F7FF',
+        inkSecondary: '#B2BCD4',
+        border: '#2A2236',
+        success: '#34D399',
+        danger: '#FF2E54'
+      }
+    },
+    {
+      id: 'vaporwave',
+      name: 'Vaporwave 95',
+      category: 'anime',
+      mode: 'dark',
+      fx: 'aurora',
+      glow: 'vibrant',
+      glass: 10,
+      radius: 14,
+      font: 'nunito',
+      bgGradient: 'linear-gradient(145deg, rgba(255,113,206,0.18) 0%, rgba(26,16,46,0.3) 50%, rgba(1,205,254,0.18) 100%)',
+      colors: {
+        canvas: '#160E28',
+        surface: '#21163B',
+        sidebarBg: '#110A20',
+        accent: '#FF71CE',
+        secondary: '#01CDFE',
+        ink: '#FFF2FB',
+        inkSecondary: '#CFB9E8',
+        border: '#3E2B66',
+        success: '#05FFA1',
+        danger: '#FF4D79'
+      }
+    },
+    {
+      id: 'sunset-miami',
+      name: 'Захід у Маямі',
+      category: 'anime',
+      mode: 'dark',
+      fx: 'aurora',
+      glow: 'vibrant',
+      glass: 8,
+      radius: 14,
+      font: 'montserrat',
+      bgGradient: 'radial-gradient(circle at 84% 16%, rgba(255,122,61,0.22), transparent 48%), radial-gradient(circle at 16% 84%, rgba(255,77,141,0.18), transparent 48%)',
+      colors: {
+        canvas: '#150D1C',
+        surface: '#21152B',
+        sidebarBg: '#100916',
+        accent: '#FF7A3D',
+        secondary: '#FF4D8D',
+        ink: '#FFF4F0',
+        inkSecondary: '#D4B8C4',
+        border: '#3E274D',
+        success: '#4ADE80',
+        danger: '#FF3B6B'
       }
     }
   ];
@@ -1279,7 +1471,7 @@
         }
       });
     }
-    const allowedFx = ['none', 'sakura', 'stars', 'rain', 'snow', 'fireflies', 'matrix', 'bubbles', 'aurora'];
+    const allowedFx = ['none', 'sakura', 'stars', 'rain', 'snow', 'fireflies', 'matrix', 'bubbles', 'aurora', 'glitch', 'netrunner'];
     const allowedGlow = ['none', 'subtle', 'vibrant'];
     const rawBg = typeof raw.bgImage === 'string' ? raw.bgImage.trim() : '';
     const bgImage = /^data:image\/(png|jpe?g|webp|gif|avif);base64,/i.test(rawBg)

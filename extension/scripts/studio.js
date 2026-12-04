@@ -32,6 +32,8 @@
 
   const FX_OPTIONS = [
     { id: 'none', label: 'Вимкнено' },
+    { id: 'glitch', label: 'Кібер-глітч' },
+    { id: 'netrunner', label: 'Нейромережа' },
     { id: 'sakura', label: 'Сакура' },
     { id: 'stars', label: 'Зірки' },
     { id: 'fireflies', label: 'Світлячки' },
@@ -197,6 +199,31 @@
             alt: i % 2 === 1
           });
         }
+      } else if (fxType === 'glitch') {
+        const count = scaleCount(12, 5, 28, dens);
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            bw: 28 + Math.random() * 140,
+            bh: 1.5 + Math.random() * 3.5,
+            ttl: Math.floor(Math.random() * 45),
+            alt: Math.random() > 0.5,
+            alpha: 0.14 + Math.random() * 0.28
+          });
+        }
+      } else if (fxType === 'netrunner') {
+        const count = scaleCount(Math.floor(w / 46), 14, 52, dens);
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 0.65,
+            vy: (Math.random() - 0.5) * 0.65,
+            r: 1.6 + Math.random() * 1.8,
+            alt: Math.random() > 0.5
+          });
+        }
       }
     };
 
@@ -358,6 +385,72 @@
           ctx.fill();
           ctx.restore();
         }
+      } else if (mode === 'glitch') {
+        // Subtle Night City scanline sweep
+        const scanY = (tick * 2.2) % (h + 120) - 60;
+        const sGrad = ctx.createLinearGradient(0, scanY - 36, 0, scanY + 36);
+        sGrad.addColorStop(0, 'transparent');
+        sGrad.addColorStop(0.5, accent);
+        sGrad.addColorStop(1, 'transparent');
+        ctx.save();
+        ctx.globalAlpha = 0.06;
+        ctx.fillStyle = sGrad;
+        ctx.fillRect(0, scanY - 36, w, 72);
+        ctx.restore();
+
+        // Crisp neon horizontal cyber-glitch bars
+        for (const p of particles) {
+          p.ttl -= speed;
+          if (p.ttl <= 0) {
+            p.x = Math.random() * w;
+            p.y = Math.random() * h;
+            p.bw = 26 + Math.random() * 160;
+            p.bh = 1.5 + Math.random() * 3;
+            p.ttl = 14 + Math.random() * 50;
+            p.alt = Math.random() > 0.45;
+          }
+          if (p.ttl < 10) {
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.alt ? secondary : accent;
+            ctx.fillRect(p.x, p.y, p.bw, p.bh);
+          }
+        }
+        ctx.globalAlpha = 1;
+      } else if (mode === 'netrunner') {
+        const linkDist = 145;
+        for (const p of particles) {
+          p.x += p.vx * speed;
+          p.y += p.vy * speed;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+        }
+        ctx.lineWidth = 1;
+        for (let i = 0; i < particles.length; i++) {
+          const a = particles[i];
+          for (let j = i + 1; j < particles.length; j++) {
+            const b = particles[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < linkDist * linkDist) {
+              const dist = Math.sqrt(d2);
+              ctx.globalAlpha = (1 - dist / linkDist) * 0.28;
+              ctx.strokeStyle = a.alt ? secondary : accent;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+        }
+        for (const p of particles) {
+          ctx.globalAlpha = 0.72;
+          ctx.fillStyle = p.alt ? secondary : accent;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
       }
 
       rafId = requestAnimationFrame(draw);
