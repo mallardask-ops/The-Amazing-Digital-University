@@ -1391,10 +1391,27 @@
   // The site's own nodes are only hidden (never moved or removed), so its scripts
   // ("show all teachers", modals) keep working on them.
   const GRADE_TYPE_NOISE = /^навчальна дисципліна$/i;
+  // The header shares its one line with the exam date, so the site's longest assessment
+  // name ships in the short form students already use. The full label stays in the title.
+  const GRADE_TYPE_SHORT = new Map([['диференційований залік', 'Диф. залік']]);
   const ICON_CHECK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
   const ICON_CALENDAR = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+  // Sits inline after the teacher name, so it matches that line, not the page controls
+  const ICON_CHEVRON_SMALL = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 
   const textOf = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
+
+  // The site renders each teacher in the modal list as "- Прізвище Ім'я По батькові"
+  const teacherNameOf = (el) => textOf(el).replace(/^[\s\-–—•]+/, '').trim();
+
+  // Everyone but the main teacher, deduplicated: the modal list repeats the main one
+  const otherTeachers = (card, main) => {
+    const mainName = teacherNameOf(main).toLowerCase();
+    const names = [...card.querySelectorAll('.teacher-modal li')].map(teacherNameOf).filter(Boolean);
+    return names.filter(
+      (name, index) => name.toLowerCase() !== mainName && names.findIndex((other) => other.toLowerCase() === name.toLowerCase()) === index
+    );
+  };
 
   const rebuildGradeCard = (card) => {
     const upper = card.querySelector('.upper');
@@ -1404,27 +1421,119 @@
 
     // Type line: "Залік · Вибіркова" (the generic "Навчальна дисципліна" says nothing)
     const badges = info.querySelector('.badges');
-    if (badges && !info.querySelector(':scope > .ztu-grade-type')) {
-      const parts = [...badges.querySelectorAll('.form-control-span, .edu-component, .bg-mandarine, .is-selective')]
-        .filter((el) => !el.parentElement.closest('.form-control-span, .edu-component, .bg-mandarine, .is-selective'))
-        .map((el) => ({ text: textOf(el), selective: el.classList.contains('is-selective') }))
-        .filter((p) => p.text && !GRADE_TYPE_NOISE.test(p.text));
-      const seen = new Set();
-      const line = document.createElement('div');
-      line.className = 'ztu-grade-type';
-      parts.forEach((p) => {
-        if (seen.has(p.text)) return;
-        seen.add(p.text);
-        if (line.childNodes.length) line.append(' · ');
-        const span = document.createElement('span');
-        if (p.selective) span.className = 'ztu-grade-type__sel';
-        span.textContent = p.text;
-        line.append(span);
-      });
-      if (line.childNodes.length) {
-        badges.before(line);
-        badges.setAttribute('data-ztu-replaced', '');
+    const typeParts = badges
+      ? [...badges.querySelectorAll('.form-control-span, .edu-component, .bg-mandarine, .is-selective')]
+          .filter((el) => !el.parentElement.closest('.form-control-span, .edu-component, .bg-mandarine, .is-selective'))
+          .map((el) => ({ text: textOf(el), selective: el.classList.contains('is-selective') }))
+          .filter((p) => p.text && !GRADE_TYPE_NOISE.test(p.text))
+          .filter((p, index, all) => all.findIndex((other) => other.text === p.text) === index)
+      : [];
+
+    // Header: the type line and the exam date are captions above the discipline name.
+    // The date used to share the footer line with the approval status and wrapped away
+    // from it on narrow cards, where the two had nothing to do with each other.
+    const date = card.querySelector('.date-control, .date-block');
+    const dateText = textOf(date).replace(/\s*\/\s*/, ', ');
+    const headKey = `${typeParts.map((p) => p.text).join('|')}|${dateText}`;
+    let head = card.querySelector(':scope > .ztu-grade-head');
+    if ((typeParts.length || dateText) && (!head || head.dataset.key !== headKey)) {
+      if (!head) {
+        head = document.createElement('div');
+        head.className = 'ztu-grade-head';
+        card.prepend(head);
       }
+      head.dataset.key = headKey;
+      head.replaceChildren();
+      if (typeParts.length) {
+        const line = document.createElement('div');
+        line.className = 'ztu-grade-type';
+        typeParts.forEach((p, index) => {
+          if (index) line.append(' · ');
+          const span = document.createElement('span');
+          if (p.selective) span.className = 'ztu-grade-type__sel';
+          span.textContent = GRADE_TYPE_SHORT.get(p.text.toLowerCase()) || p.text;
+          line.append(span);
+        });
+        // The header is one line at every width, so a long type is cut with an ellipsis
+        // and the full text stays reachable on hover instead of pushing the date away.
+        line.title = typeParts.map((p) => p.text).join(' · ');
+        head.append(line);
+        badges.setAttribute('data-ztu-replaced', '');
+      } else {
+        badges?.removeAttribute('data-ztu-replaced');
+      }
+      if (dateText) {
+        const when = document.createElement('div');
+        when.className = 'ztu-grade-date';
+        when.innerHTML = ICON_CALENDAR;
+        when.append(dateText);
+        head.append(when);
+        date.setAttribute('data-ztu-replaced', '');
+      } else {
+        date?.removeAttribute('data-ztu-replaced');
+      }
+    } else if (!typeParts.length && !dateText && head) {
+      // The site dropped both captions: a stale header would keep showing a date
+      // and a type the card no longer has, so remove it and unhide the originals
+      head.remove();
+      badges?.removeAttribute('data-ztu-replaced');
+      date?.removeAttribute('data-ztu-replaced');
+    }
+
+    // Teachers: the site shows one name and hides the rest behind a "Показати всіх"
+    // link and a modal. The card keeps the main name in place and folds the rest
+    // behind an arrow, in smaller type, so a card still reads as one teacher.
+    const teacher = info.querySelector('.info__teacher');
+    const others = teacher ? otherTeachers(card, teacher) : [];
+    const teacherKey = `${textOf(teacher)}|${others.join('|')}`;
+    let tutor = info.querySelector(':scope > .ztu-grade-teacher');
+    if (teacher && others.length) {
+      if (!tutor || tutor.dataset.key !== teacherKey) {
+        if (!tutor) {
+          tutor = document.createElement('div');
+          tutor.className = 'ztu-grade-teacher';
+          teacher.after(tutor);
+        }
+        tutor.dataset.key = teacherKey;
+        tutor.replaceChildren();
+        const main = document.createElement('span');
+        main.className = 'info__teacher ztu-grade-teacher__name';
+        main.textContent = textOf(teacher);
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'ztu-grade-teacher__toggle';
+        toggle.innerHTML = ICON_CHEVRON_SMALL;
+        const rest = document.createElement('div');
+        rest.className = 'ztu-grade-teachers';
+        // One teacher per line: full names run past the card on one row
+        others.forEach((name) => {
+          const row = document.createElement('div');
+          row.className = 'ztu-grade-teachers__name';
+          row.textContent = name;
+          rest.append(row);
+        });
+        rest.hidden = true;
+        if (teacher.id) {
+          rest.id = `ztu-teachers-${teacher.id.replace(/^teacher-name-/, '')}`;
+          toggle.setAttribute('aria-controls', rest.id);
+        }
+        const setState = (open) => {
+          toggle.setAttribute('aria-expanded', String(open));
+          toggle.setAttribute('aria-label', open ? 'Згорнути список викладачів' : 'Показати всіх викладачів');
+          rest.hidden = !open;
+        };
+        setState(false);
+        toggle.addEventListener('click', () => setState(toggle.getAttribute('aria-expanded') !== 'true'));
+        tutor.append(main, toggle, rest);
+      }
+      teacher.setAttribute('data-ztu-replaced', '');
+      info.querySelector('.show-more')?.setAttribute('data-ztu-replaced', '');
+    } else {
+      // No fold to show: give the site's own teacher line and its link back,
+      // they stay hidden while the fold stands in for them
+      if (tutor) tutor.remove();
+      teacher?.removeAttribute('data-ztu-replaced');
+      info.querySelector('.show-more')?.removeAttribute('data-ztu-replaced');
     }
 
     // Score: the number and ECTS letter come from the ring's label, the word below it
@@ -1457,43 +1566,48 @@
         score.setAttribute('aria-label', graded ? `Оцінка ${num}${letter ? ` (${letter})` : ''}${word ? `, ${word}` : ''}` : 'Оцінки ще немає');
         chart.setAttribute('data-ztu-replaced', '');
       }
+    } else {
+      upper.querySelector(':scope > .ztu-grade-score')?.remove();
     }
 
-    // Footer: agreed status and date in one line, pinned to the bottom of the card
+    // Footer: the approval status keeps the bottom line of the card to itself
     const agreed = card.querySelector('.agreed');
-    const date = card.querySelector('.date-control, .date-block');
     const agreedText = textOf(agreed);
-    const dateText = textOf(date).replace(/\s*\/\s*/, ', ');
-    const footKey = `${agreedText}|${dateText}`;
     let foot = card.querySelector(':scope > .ztu-grade-foot');
-    if ((agreedText || dateText) && (!foot || foot.dataset.key !== footKey)) {
+    if (agreedText && (!foot || foot.dataset.key !== agreedText)) {
       if (!foot) {
         foot = document.createElement('div');
         foot.className = 'ztu-grade-foot';
         card.append(foot);
       }
-      foot.dataset.key = footKey;
-      foot.innerHTML = '';
-      if (agreedText) {
-        const ok = document.createElement('span');
-        ok.className = 'ztu-grade-foot__ok';
-        ok.innerHTML = ICON_CHECK;
-        ok.append(/погоджено/i.test(agreedText) ? 'Оцінку погоджено' : agreedText);
-        foot.append(ok);
-      }
-      if (dateText) {
-        const when = document.createElement('span');
-        when.className = 'ztu-grade-foot__date';
-        when.innerHTML = ICON_CALENDAR;
-        when.append(dateText);
-        foot.append(when);
+      foot.dataset.key = agreedText;
+      foot.replaceChildren();
+      const ok = document.createElement('span');
+      ok.className = 'ztu-grade-foot__ok';
+      ok.innerHTML = ICON_CHECK;
+      ok.append(/погоджено/i.test(agreedText) ? 'Оцінку погоджено' : agreedText);
+      foot.append(ok);
+      // The site's cancel button sits inside the hidden ".agreed" span and keeps its
+      // handler and its agreement id there, so the mirror button replays its click.
+      const siteCancel = card.querySelector('.cancel-agreement');
+      if (siteCancel) {
+        const undo = document.createElement('button');
+        undo.type = 'button';
+        undo.className = 'ztu-grade-foot__undo';
+        undo.textContent = 'Скасувати';
+        undo.setAttribute('aria-label', 'Скасувати погодження оцінки');
+        undo.addEventListener('click', () => siteCancel.click());
+        foot.append(undo);
       }
       if (agreed) agreed.setAttribute('data-ztu-replaced', '');
-      if (date) date.setAttribute('data-ztu-replaced', '');
       const agreedBlock = card.querySelector('.agreed-block');
       if (agreedBlock && ![...agreedBlock.children].some((c) => !c.hasAttribute('data-ztu-replaced'))) {
         agreedBlock.setAttribute('data-ztu-replaced', '');
       }
+    } else if (!agreedText && foot) {
+      // The site dropped the agreement (its own cancel did go through): a stale
+      // "Оцінку погоджено" with a dead button would be worse than no line at all
+      foot.remove();
     }
   };
 

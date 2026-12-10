@@ -1550,8 +1550,123 @@ html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-foot__o
   color: var(--ztu-green-ink);
 }
 
-html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-foot__date {
+/* Card header row: type line on the left, exam date on the right. The date moved up
+   from the footer, where it shared a line with the approval status and wrapped.
+   One row at every width: the type is cut with an ellipsis (full text on hover)
+   rather than the date breaking onto a line of its own. */
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-head {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-head .ztu-grade-type {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-date {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
   margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ztu-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-date svg {
+  flex-shrink: 0;
+}
+
+/* Extra teachers: the site kept everyone but the main name behind a "Показати всіх"
+   link and a modal. An arrow after the name opens the rest in place, in smaller
+   muted type: those colleagues are not the ones the card is about. */
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-teacher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 4px;
+  min-width: 0;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-teacher__name {
+  min-width: 0;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-teacher__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0 !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  background: transparent !important;
+  color: var(--ztu-ink-secondary) !important;
+  cursor: pointer;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-teacher__toggle:hover {
+  background: var(--ztu-surface-subtle) !important;
+  color: var(--ztu-blue) !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-teacher__toggle svg {
+  transition: transform var(--ztu-dur-fast) var(--ztu-ease);
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-teacher__toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-teachers {
+  flex-basis: 100%;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--ztu-ink-secondary);
+}
+
+/* One name per line: a full name pair does not fit the card on one row */
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-teachers__name {
+  display: block;
+}
+
+/* Cancel an approved grade: the site renders a bare "X" inside ".agreed", which the
+   rebuilt footer replaces with the status text, so the control comes back here.
+   Neutral at rest so the status stays the loudest thing in the footer, red on hover
+   because the click withdraws the student's own approval. */
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-foot__undo {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px !important;
+  min-height: 0 !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  background: transparent !important;
+  color: var(--ztu-ink-secondary) !important;
+  font-family: inherit !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+  cursor: pointer;
+  transition: color var(--ztu-dur-fast) var(--ztu-ease), border-color var(--ztu-dur-fast) var(--ztu-ease), background-color var(--ztu-dur-fast) var(--ztu-ease);
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-foot__undo:hover {
+  border-color: var(--ztu-red) !important;
+  background: var(--ztu-red-soft) !important;
+  color: var(--ztu-red-ink) !important;
 }
 
 /* --------------------------------------------------------------------------
