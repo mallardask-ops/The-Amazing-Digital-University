@@ -37,6 +37,7 @@ html[data-ztu-enabled="true"] .sfee-head__title,
 html[data-ztu-enabled="true"] .ce-student > h3,
 html[data-ztu-enabled="true"] .financial-documents > h3,
 html[data-ztu-enabled="true"] .ack > h3,
+html[data-ztu-enabled="true"] .poll > h3,
 html[data-ztu-enabled="true"] .settings-photo .title h1,
 html[data-ztu-enabled="true"] .er-header h1 {
   position: relative !important;
@@ -62,6 +63,7 @@ html[data-ztu-enabled="true"] .sfee-head__title::after,
 html[data-ztu-enabled="true"] .ce-student > h3::after,
 html[data-ztu-enabled="true"] .financial-documents > h3::after,
 html[data-ztu-enabled="true"] .ack > h3::after,
+html[data-ztu-enabled="true"] .poll > h3::after,
 html[data-ztu-enabled="true"] .settings-photo .title h1::after,
 html[data-ztu-enabled="true"] .er-header h1::after {
   content: "";
@@ -78,7 +80,8 @@ html[data-ztu-enabled="true"] .ztu-page-subtitle,
 html[data-ztu-enabled="true"] .sfee-head__sub,
 html[data-ztu-enabled="true"] .ntr-lead,
 html[data-ztu-enabled="true"] .inp-view__subtitle,
-html[data-ztu-enabled="true"] .ack > p.text-secondary {
+html[data-ztu-enabled="true"] .ack > p.text-secondary,
+html[data-ztu-enabled="true"] .poll > p.text-secondary {
   margin: 0 0 18px !important;
   font-size: var(--ztu-text-sm) !important;
   color: var(--ztu-ink-secondary) !important;
@@ -131,6 +134,325 @@ html[data-ztu-enabled="true"] .site-content .alert-secondary {
   border: 1px solid var(--ztu-border) !important;
   color: var(--ztu-ink-secondary) !important;
   border-radius: var(--ztu-radius-control) !important;
+}
+
+/* Unified semantic alerts (light + dark safe, excludes schedule pair notes) */
+html[data-ztu-enabled="true"] .site-content .alert-warning:not(.pair-description-note) {
+  background-color: var(--ztu-orange-soft) !important;
+  border: 1px solid rgba(200, 90, 8, 0.28) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  color: var(--ztu-ink) !important;
+  box-shadow: none !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .site-content .alert-warning:not(.pair-description-note) {
+  border-color: rgba(245, 148, 69, 0.32) !important;
+}
+
+html[data-ztu-enabled="true"] .site-content .alert-warning:not(.pair-description-note) > i,
+html[data-ztu-enabled="true"] .site-content .alert-warning:not(.pair-description-note) .poll-notice-banner__text > i,
+html[data-ztu-enabled="true"] .site-content .alert-warning:not(.pair-description-note) strong {
+  color: var(--ztu-orange-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .site-content .alert-warning:not(.pair-description-note) .alert-link {
+  color: var(--ztu-blue) !important;
+  font-weight: 600 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 2px;
+}
+
+html[data-ztu-enabled="true"] .site-content .alert-warning:not(.pair-description-note) .alert-link:hover {
+  color: var(--ztu-blue-deep) !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .site-content .alert-warning:not(.pair-description-note) .alert-link:hover {
+  color: #A8C4FF !important;
+}
+
+html[data-ztu-enabled="true"] .site-content .alert-danger {
+  background-color: var(--ztu-red-soft) !important;
+  border: 1px solid rgba(229, 62, 35, 0.28) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  color: var(--ztu-red-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .site-content .alert-success {
+  background-color: var(--ztu-green-soft) !important;
+  border: 1px solid rgba(76, 173, 59, 0.3) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  color: var(--ztu-green-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .site-content .alert-info {
+  background-color: var(--ztu-blue-soft) !important;
+  border: 1px solid var(--ztu-blue-ring) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  color: var(--ztu-ink) !important;
+}
+
+/* Global site notices (emergency alerts & poll reminder) before JS moves them into the toast stack:
+   keep clean uniform 1px border (no thick left bar) and avoid layout flash while enhancing */
+html[data-ztu-enabled="true"] .site-content > div[role="alert"][class*="remote-lessons"],
+html[data-ztu-enabled="true"] .site-content > div[role="alert"]:not(.alert) {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+  margin: 0 0 12px !important;
+  padding: 12px 16px !important;
+  background: var(--ztu-red-soft) !important;
+  border: 1px solid rgba(229, 62, 35, 0.28) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  color: var(--ztu-ink) !important;
+  font-family: var(--ztu-font) !important;
+  font-size: var(--ztu-text-sm) !important;
+  line-height: 1.5 !important;
+  box-shadow: none !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .site-content > div[role="alert"][class*="remote-lessons"],
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .site-content > div[role="alert"]:not(.alert) {
+  border-color: rgba(255, 121, 102, 0.34) !important;
+}
+
+html[data-ztu-enabled="true"] .site-content > div[role="alert"][class*="remote-lessons"] > svg,
+html[data-ztu-enabled="true"] .site-content > div[role="alert"]:not(.alert) > svg {
+  width: 20px !important;
+  height: 20px !important;
+  margin-top: 2px !important;
+  fill: var(--ztu-red-ink) !important;
+  color: var(--ztu-red-ink) !important;
+  flex: 0 0 auto !important;
+}
+
+html[data-ztu-enabled="true"] .site-content > div[role="alert"][class*="remote-lessons"] > div > div:first-child,
+html[data-ztu-enabled="true"] .site-content > div[role="alert"]:not(.alert) > div > div:first-child {
+  font-size: var(--ztu-text-base) !important;
+  font-weight: 700 !important;
+  color: var(--ztu-red-ink) !important;
+  margin-bottom: 2px !important;
+}
+
+/* Floating dismissible toast stack for global site notices */
+@keyframes ztu-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+html[data-ztu-enabled="true"] .ztu-notice-stack {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 950;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(420px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+/* On poll form pages the sticky footer sits at bottom: anchor toasts under the header rail */
+html[data-ztu-enabled="true"] body:has(.poll-form .poll-footer) .ztu-notice-stack {
+  bottom: auto;
+  top: calc(var(--ztu-rail-height) + var(--ztu-subrail-height) + 14px);
+}
+
+html[data-ztu-enabled="true"] .ztu-notice-toast {
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 40px 14px 16px;
+  border-radius: var(--ztu-radius-panel);
+  border: 1px solid var(--ztu-border);
+  background: var(--ztu-surface);
+  color: var(--ztu-ink);
+  font-family: var(--ztu-font);
+  font-size: var(--ztu-text-sm);
+  line-height: 1.5;
+  box-shadow: var(--ztu-shadow-float);
+  animation: ztu-toast-in var(--ztu-dur-med) var(--ztu-ease);
+  transition: opacity var(--ztu-dur-fast) ease, transform var(--ztu-dur-fast) ease;
+}
+
+html[data-ztu-enabled="true"] .ztu-notice-toast.is-leaving {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+
+html[data-ztu-enabled="true"][data-ztu-prerendered] .ztu-notice-toast {
+  animation: none !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .ztu-notice-toast {
+  background: var(--ztu-surface-subtle);
+}
+
+html[data-ztu-enabled="true"] .ztu-notice-toast--danger {
+  border-color: rgba(229, 62, 35, 0.34);
+}
+
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .ztu-notice-toast--danger {
+  border-color: rgba(255, 121, 102, 0.42);
+}
+
+html[data-ztu-enabled="true"] .ztu-notice-toast--warning {
+  border-color: rgba(200, 90, 8, 0.32);
+}
+
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .ztu-notice-toast--warning {
+  border-color: rgba(245, 148, 69, 0.4);
+}
+
+html[data-ztu-enabled="true"] .ztu-notice-toast__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--ztu-radius-tag);
+  background: transparent;
+  color: var(--ztu-ink-secondary);
+  font-family: var(--ztu-font);
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--ztu-dur-fast) ease, color var(--ztu-dur-fast) ease;
+}
+
+html[data-ztu-enabled="true"] .ztu-notice-toast__close:hover {
+  background: var(--ztu-surface-subtle);
+  color: var(--ztu-ink);
+}
+
+/* Original site notice nodes inside the toast: reset their inline / Bootstrap box styles */
+html[data-ztu-enabled="true"] .ztu-notice-toast > [role="alert"],
+html[data-ztu-enabled="true"] .ztu-notice-toast > .poll-notice-banner {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: var(--ztu-ink) !important;
+  font-family: var(--ztu-font) !important;
+  font-size: var(--ztu-text-sm) !important;
+  line-height: 1.48 !important;
+  box-shadow: none !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-notice-toast > .poll-notice-banner {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-notice-toast > [role="alert"] > svg {
+  width: 20px !important;
+  height: 20px !important;
+  margin-top: 2px !important;
+  fill: var(--ztu-red-ink) !important;
+  color: var(--ztu-red-ink) !important;
+  flex: 0 0 auto !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-notice-toast > [role="alert"] > div > div:first-child {
+  font-size: var(--ztu-text-base) !important;
+  font-weight: 700 !important;
+  color: var(--ztu-red-ink) !important;
+  margin-bottom: 3px !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-notice-toast .poll-notice-banner__text > i,
+html[data-ztu-enabled="true"] .ztu-notice-toast .poll-notice-banner__text strong {
+  color: var(--ztu-orange-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-notice-toast .poll-notice-banner__list {
+  margin: 6px 0 0 !important;
+  padding-left: 1.15rem !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ztu-enabled="true"] .ztu-notice-toast .poll-notice-banner__list li {
+  color: var(--ztu-ink-secondary) !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-notice-toast .alert-link {
+  color: var(--ztu-blue) !important;
+  font-weight: 600 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 2px;
+}
+
+html[data-ztu-enabled="true"] .ztu-notice-toast .poll-notice-banner__btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: flex-start;
+  min-height: 36px !important;
+  padding: 6px 16px !important;
+  border-radius: var(--ztu-radius-control) !important;
+  border: 1px solid var(--ztu-blue-deep) !important;
+  background-color: var(--ztu-blue-deep) !important;
+  color: #FFFFFF !important;
+  font-size: var(--ztu-text-sm) !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  transition: background-color var(--ztu-dur-fast) ease, border-color var(--ztu-dur-fast) ease !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-notice-toast .poll-notice-banner__btn:hover {
+  background-color: #122E68 !important;
+  border-color: #122E68 !important;
+}
+
+/* Fallback inline styling if a poll-notice-banner renders outside the toast stack */
+html[data-ztu-enabled="true"] .site-content .poll-notice-banner {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px 18px !important;
+  margin: 0 0 18px !important;
+  padding: 12px 16px !important;
+  font-family: var(--ztu-font) !important;
+  font-size: var(--ztu-text-sm) !important;
+  line-height: 1.5 !important;
+}
+
+html[data-ztu-enabled="true"] .site-content .poll-notice-banner__list {
+  margin: 4px 0 0 !important;
+  padding-left: 1.25rem !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ztu-enabled="true"] .site-content .poll-notice-banner__list li {
+  color: var(--ztu-ink-secondary) !important;
+}
+
+html[data-ztu-enabled="true"] .site-content .poll-notice-banner__btn {
+  flex: 0 0 auto !important;
+  min-height: 36px !important;
+  padding: 6px 16px !important;
+  font-size: var(--ztu-text-sm) !important;
+  white-space: nowrap !important;
 }
 
 /* Unified Buttons */
@@ -2647,6 +2969,28 @@ html[data-ztu-enabled="true"] .inp-student tr.inp-row--fail td {
   color: var(--ztu-red-ink) !important;
 }
 
+html[data-ztu-enabled="true"] .inp-student tr.inp-row--pending td {
+  background: var(--ztu-orange-soft) !important;
+  color: var(--ztu-orange-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student tr.inp-total-row--grand td {
+  background: var(--ztu-blue-soft) !important;
+  color: var(--ztu-ink) !important;
+  border-top: 2px solid var(--ztu-blue) !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student .inp-stale-banner {
+  background: var(--ztu-blue-soft) !important;
+  border: 1px solid var(--ztu-blue-ring) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student .inp-dean-state {
+  color: var(--ztu-ink-secondary) !important;
+}
+
 html[data-ztu-enabled="true"] .inp-student dl dt {
   color: var(--ztu-ink-secondary) !important;
   font-size: 0.78125rem !important;
@@ -2923,8 +3267,535 @@ html[data-ztu-enabled="true"][data-ztu-theme="dark"] .unavailable-message img {
 
 /* Clean Empty States (Bypass Sheet, Qualification Work, Poll) */
 html[data-ztu-enabled="true"] .clearance-block,
-html[data-ztu-enabled="true"] .poll {
+html[data-ztu-enabled="true"] .poll,
+html[data-ztu-enabled="true"] .poll-form {
   height: auto !important;
+}
+
+/* Schedule shelter note (dark-mode safe) */
+html[data-ztu-enabled="true"] #schedule .schedule-shelter-note {
+  color: var(--ztu-ink-secondary) !important;
+}
+
+/* Acknowledgement done buttons (dark-mode safe) */
+html[data-ztu-enabled="true"] .ack .ack-action__done-buttons {
+  border-top-color: var(--ztu-border) !important;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-action__done-buttons .btn {
+  background: var(--ztu-surface) !important;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-action__hint {
+  color: var(--ztu-ink-secondary) !important;
+}
+
+/* Qualification Work: refusal notice & academic integrity declaration */
+html[data-ztu-enabled="true"] .qw-refusal {
+  background: var(--ztu-red-soft) !important;
+  border: 1px solid rgba(229, 62, 35, 0.3) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  color: var(--ztu-red-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .qw-refusal__reason {
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .qw-refusal__meta,
+html[data-ztu-enabled="true"] .qualification-work-block .qw-declaration__note {
+  color: var(--ztu-ink-secondary) !important;
+}
+
+html[data-ztu-enabled="true"] .qualification-work-block .qw-declaration__text {
+  background: var(--ztu-surface-subtle) !important;
+  border-color: var(--ztu-border) !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .qualification-work-block .qw-option {
+  background: var(--ztu-surface) !important;
+  border-color: var(--ztu-border-control) !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .qualification-work-block .qw-option--agree:has(.qw-option__input:checked) {
+  border-color: var(--ztu-green) !important;
+  background: var(--ztu-green-soft) !important;
+}
+
+/* --------------------------------------------------------------------------
+   8b. POLL LIST (/student/poll) & POLL FORM (/student/poll/form)
+   -------------------------------------------------------------------------- */
+html[data-ztu-enabled="true"] .poll .poll-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+html[data-ztu-enabled="true"] .poll .poll-card {
+  margin-top: 0 !important;
+  padding: var(--ztu-card-pad) !important;
+  background: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  box-shadow: none !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .poll .poll-title {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 10px 14px !important;
+  margin: 0 !important;
+  font-size: var(--ztu-h2) !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .poll .poll-title .badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 5px 10px !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  font-size: var(--ztu-text-xs) !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  flex: 0 0 auto;
+}
+
+html[data-ztu-enabled="true"] .poll .poll-title .badge-success {
+  background: var(--ztu-green-soft) !important;
+  color: var(--ztu-green-ink) !important;
+  border: 1px solid rgba(76, 173, 59, 0.35) !important;
+}
+
+html[data-ztu-enabled="true"] .poll .poll-title .badge-secondary {
+  background: var(--ztu-surface-subtle) !important;
+  color: var(--ztu-ink-secondary) !important;
+  border: 1px solid var(--ztu-border) !important;
+}
+
+html[data-ztu-enabled="true"] .poll .poll-title .badge-warning {
+  background: var(--ztu-orange-soft) !important;
+  color: var(--ztu-orange-ink) !important;
+  border: 1px solid rgba(200, 90, 8, 0.32) !important;
+}
+
+html[data-ztu-enabled="true"] .poll .poll-title .badge-danger {
+  background: var(--ztu-red-soft) !important;
+  color: var(--ztu-red-ink) !important;
+  border: 1px solid rgba(229, 62, 35, 0.32) !important;
+}
+
+html[data-ztu-enabled="true"] .poll .poll-meta {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px 18px !important;
+  margin-top: 12px !important;
+  font-size: var(--ztu-text-sm) !important;
+  color: var(--ztu-ink-secondary) !important;
+}
+
+html[data-ztu-enabled="true"] .poll .poll-meta > span {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+html[data-ztu-enabled="true"] .poll .ztu-poll-groups {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+html[data-ztu-enabled="true"] .poll .ztu-poll-groups__own {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--ztu-radius-tag);
+  background: var(--ztu-blue-soft);
+  color: var(--ztu-blue);
+  font-weight: 700;
+  font-size: var(--ztu-text-xs);
+}
+
+html[data-ztu-enabled="true"] .poll .ztu-poll-groups__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--ztu-border-control);
+  border-radius: var(--ztu-radius-tag);
+  background: var(--ztu-surface-subtle);
+  color: var(--ztu-ink);
+  font-family: var(--ztu-font);
+  font-size: var(--ztu-text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--ztu-dur-fast) ease, border-color var(--ztu-dur-fast) ease, color var(--ztu-dur-fast) ease;
+}
+
+html[data-ztu-enabled="true"] .poll .ztu-poll-groups__toggle:hover {
+  border-color: var(--ztu-blue);
+  background: var(--ztu-blue-soft);
+  color: var(--ztu-blue);
+}
+
+html[data-ztu-enabled="true"] .poll .ztu-poll-groups__panel {
+  flex: 1 0 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  max-height: 160px;
+  overflow-y: auto;
+  border: 1px solid var(--ztu-border);
+  border-radius: var(--ztu-radius-control);
+  background: var(--ztu-surface-subtle);
+  color: var(--ztu-ink-secondary);
+  font-size: var(--ztu-text-xs);
+  line-height: 1.55;
+}
+
+html[data-ztu-enabled="true"] .poll .ztu-poll-groups__panel[hidden] {
+  display: none;
+}
+
+html[data-ztu-enabled="true"] .poll .poll-dates {
+  display: flex !important;
+  width: fit-content !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-top: 14px !important;
+  padding: 6px 12px !important;
+  background: var(--ztu-surface-subtle) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-control) !important;
+  color: var(--ztu-ink) !important;
+  font-size: var(--ztu-text-sm) !important;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ztu-enabled="true"] .poll .poll-dates i {
+  margin: 0 !important;
+  color: var(--ztu-blue) !important;
+}
+
+html[data-ztu-enabled="true"] .poll .ztu-poll-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ztu-border);
+}
+
+html[data-ztu-enabled="true"] .poll .ztu-poll-card__footer .poll-dates,
+html[data-ztu-enabled="true"] .poll .ztu-poll-card__footer .btn {
+  margin-top: 0 !important;
+  min-height: 40px;
+}
+
+/* Poll Form (/student/poll/form) */
+html[data-ztu-enabled="true"] .container:has(.poll-form),
+html[data-ztu-enabled="true"] .site-content:has(.poll-form) {
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+html[data-ztu-enabled="true"] .poll-form {
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .poll-form .poll-header {
+  padding: 20px 24px !important;
+  background: var(--ztu-rail-bg) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  color: #FFFFFF !important;
+}
+
+html[data-ztu-enabled="true"] .poll-form .poll-header h3 {
+  margin: 0 !important;
+  font-family: var(--ztu-font) !important;
+  font-size: var(--ztu-h1) !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.02em;
+  color: #FFFFFF !important;
+}
+
+html[data-ztu-enabled="true"] .poll-form .poll-notice {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin-top: 14px !important;
+  margin-bottom: 0 !important;
+  padding: 12px 16px !important;
+  font-size: var(--ztu-text-sm) !important;
+}
+
+html[data-ztu-enabled="true"] .poll-form .poll-notice i {
+  margin: 0 !important;
+  flex: 0 0 auto;
+}
+
+html[data-ztu-enabled="true"] .question-table .card {
+  overflow: clip !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  border: 1px solid var(--ztu-border) !important;
+  background: var(--ztu-surface) !important;
+}
+
+html[data-ztu-enabled="true"] .question-table .card + .card {
+  margin-top: 20px !important;
+}
+
+/* Sticky subject header sits cleanly below the two-level header rail */
+html[data-ztu-enabled="true"] .question-table .card-header {
+  position: sticky !important;
+  top: calc(var(--ztu-rail-height) + var(--ztu-subrail-height) + 2px) !important;
+  z-index: 20 !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px 12px !important;
+  padding: 12px 16px !important;
+  background-color: var(--ztu-blue-deep) !important;
+  border-bottom: 1px solid var(--ztu-border) !important;
+  border-radius: 0 !important;
+  color: #FFFFFF !important;
+  font-size: var(--ztu-text-base) !important;
+  font-weight: 700 !important;
+}
+
+html[data-ztu-enabled="true"] .question-table .card-progress {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  color: #FFFFFF !important;
+  font-size: var(--ztu-text-xs) !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+html[data-ztu-enabled="true"] .question-table .card-progress.is-complete {
+  background: var(--ztu-green) !important;
+  color: #0E1F0B !important;
+}
+
+html[data-ztu-enabled="true"] .question-table .table-section > div {
+  padding: 10px 14px !important;
+  background-color: var(--ztu-surface-subtle) !important;
+  border-color: var(--ztu-border) !important;
+  color: var(--ztu-blue) !important;
+  font-size: var(--ztu-text-sm) !important;
+  font-weight: 700 !important;
+}
+
+html[data-ztu-enabled="true"] .question-table .table-header > div {
+  background-color: var(--ztu-surface-subtle) !important;
+  border-color: var(--ztu-border) !important;
+  color: var(--ztu-ink-secondary) !important;
+}
+
+html[data-ztu-enabled="true"] .question-table .table-header hr {
+  border-top-color: var(--ztu-border) !important;
+  margin: 6px 0 !important;
+}
+
+html[data-ztu-enabled="true"] .question-table .table-header .text-dark {
+  color: var(--ztu-ink) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+  html[data-ztu-enabled="true"] .question-table .table-header > .col-md {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    padding: 8px 6px !important;
+    text-align: center !important;
+  }
+
+  html[data-ztu-enabled="true"] .question-table .table-header .text-sm {
+    font-size: 0.72rem !important;
+    line-height: 1.25 !important;
+    overflow-wrap: break-word;
+  }
+}
+
+html[data-ztu-enabled="true"] .question-table .table-row > .col-12.col-md-6,
+html[data-ztu-enabled="true"] .question-table .table-row > .choice-block,
+html[data-ztu-enabled="true"] .question-table .table-row > .form-group {
+  padding: 12px 14px !important;
+  font-size: var(--ztu-text-sm) !important;
+  line-height: 1.45 !important;
+  color: var(--ztu-ink) !important;
+  border-color: var(--ztu-border) !important;
+}
+
+html[data-ztu-enabled="true"] .question-table .table-row .text-danger {
+  color: var(--ztu-red-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .question-table .option-item {
+  min-height: 44px;
+  background-color: var(--ztu-surface) !important;
+  border-color: var(--ztu-border) !important;
+  color: var(--ztu-ink) !important;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--ztu-dur-fast) ease, color var(--ztu-dur-fast) ease, border-color var(--ztu-dur-fast) ease !important;
+}
+
+html[data-ztu-enabled="true"] .question-table .option-item:hover {
+  background-color: var(--ztu-blue-soft) !important;
+  color: var(--ztu-blue) !important;
+}
+
+html[data-ztu-enabled="true"] .question-table .option-item:has(:checked) {
+  background-color: var(--ztu-orange-soft) !important;
+  border-color: var(--ztu-orange-border) !important;
+  color: var(--ztu-orange-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--ztu-orange-border) !important;
+  font-weight: 700 !important;
+}
+
+html[data-ztu-enabled="true"] .question-table .option-text {
+  font-size: 0.78rem !important;
+  line-height: 1.25 !important;
+  font-weight: 600 !important;
+}
+
+html[data-ztu-enabled="true"] .question-table .table-row.is-missing {
+  box-shadow: inset 4px 0 0 var(--ztu-red) !important;
+  background-color: var(--ztu-red-soft) !important;
+}
+
+html[data-ztu-enabled="true"] .question-table .choice-item,
+html[data-ztu-enabled="true"] .question-list .option-item,
+html[data-ztu-enabled="true"] .poll-form .educational-component-item {
+  min-height: 44px;
+  padding: 10px 14px !important;
+  background-color: var(--ztu-surface-subtle) !important;
+  border: 1px solid var(--ztu-border-control) !important;
+  border-radius: var(--ztu-radius-control) !important;
+  color: var(--ztu-ink) !important;
+  box-shadow: none !important;
+}
+
+html[data-ztu-enabled="true"] .question-table .choice-item:hover,
+html[data-ztu-enabled="true"] .question-list .option-item:hover,
+html[data-ztu-enabled="true"] .poll-form .educational-component-item:not(.completed):hover {
+  background-color: var(--ztu-surface-hover) !important;
+  border-color: var(--ztu-blue) !important;
+  color: var(--ztu-ink) !important;
+  transform: none !important;
+}
+
+html[data-ztu-enabled="true"] .question-table .choice-item:has(:checked),
+html[data-ztu-enabled="true"] .question-list .option-item:has(:checked) {
+  background-color: var(--ztu-orange-soft) !important;
+  border-color: var(--ztu-orange-border) !important;
+  color: var(--ztu-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--ztu-orange-border) !important;
+}
+
+html[data-ztu-enabled="true"] .question-table .choice-item input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ztu-blue-deep);
+}
+
+html[data-ztu-enabled="true"] .poll-form .educational-component-item.completed {
+  border-color: var(--ztu-green) !important;
+  background-color: var(--ztu-green-soft) !important;
+}
+
+html[data-ztu-enabled="true"] .poll-form .own-text-input,
+html[data-ztu-enabled="true"] .poll-form textarea.form-control {
+  background-color: var(--ztu-surface) !important;
+  color: var(--ztu-ink) !important;
+  border: 1px solid var(--ztu-border-control) !important;
+  border-radius: var(--ztu-radius-control) !important;
+  font-family: var(--ztu-font) !important;
+}
+
+html[data-ztu-enabled="true"] .poll-form .own-text-input::placeholder,
+html[data-ztu-enabled="true"] .poll-form textarea.form-control::placeholder {
+  color: var(--ztu-ink-secondary) !important;
+}
+
+html[data-ztu-enabled="true"] .poll-form .own-text-input:focus,
+html[data-ztu-enabled="true"] .poll-form textarea.form-control:focus {
+  border-color: var(--ztu-blue) !important;
+  box-shadow: 0 0 0 3px var(--ztu-blue-ring) !important;
+}
+
+html[data-ztu-enabled="true"] .poll-form .symbol-counter {
+  font-size: var(--ztu-text-xs) !important;
+  color: var(--ztu-ink-secondary) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sticky progress & submit bar at bottom of the poll form */
+html[data-ztu-enabled="true"] .poll-form .poll-footer {
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 30 !important;
+  margin-top: 16px !important;
+  padding: 10px 18px 12px !important;
+  background: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-bottom: 0 !important;
+  border-radius: var(--ztu-radius-panel) var(--ztu-radius-panel) 0 0 !important;
+  box-shadow: var(--ztu-shadow-popover) !important;
+}
+
+html[data-ztu-enabled="true"] .poll-form .progress-info {
+  color: var(--ztu-ink-secondary) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ztu-enabled="true"] .poll-form .progress-bar-wrapper {
+  height: 8px !important;
+  background: var(--ztu-surface-subtle) !important;
+  border-radius: 999px !important;
+}
+
+html[data-ztu-enabled="true"] .poll-form #progressBar.bg-mandarine,
+html[data-ztu-enabled="true"] .poll-form .progress-bar {
+  background-color: var(--ztu-orange) !important;
+  border-radius: 999px !important;
+  transition: width var(--ztu-dur-med) var(--ztu-ease);
+}
+
+html[data-ztu-enabled="true"] .poll-form .poll-missing {
+  color: var(--ztu-red-ink) !important;
+  font-weight: 600 !important;
+}
+
+html[data-ztu-enabled="true"] .poll-form .poll-draft-status {
+  color: var(--ztu-ink-secondary) !important;
+  font-size: var(--ztu-text-xs) !important;
+}
+
+html[data-ztu-enabled="true"] .poll-form #finishBtn.is-incomplete,
+html[data-ztu-enabled="true"] .poll-form #finishBtn:disabled {
+  opacity: 0.58 !important;
 }
 
 html[data-ztu-enabled="true"] .no-semesters-message,
@@ -3096,6 +3967,71 @@ html[data-ztu-enabled="true"] .unavailable-message p {
 
   html[data-ztu-enabled="true"] .elective-results .er-prio-label {
     display: none !important;
+  }
+
+  html[data-ztu-enabled="true"] .site-content .poll-notice-banner {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  html[data-ztu-enabled="true"] .site-content .poll-notice-banner__btn {
+    width: 100% !important;
+    min-height: 44px !important;
+  }
+
+  html[data-ztu-enabled="true"] .ztu-notice-stack {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+  }
+
+  html[data-ztu-enabled="true"] .ztu-notice-toast__close {
+    width: 36px;
+    height: 36px;
+    top: 6px;
+    right: 6px;
+  }
+
+  html[data-ztu-enabled="true"] .ztu-notice-toast .poll-notice-banner__btn {
+    width: 100% !important;
+    min-height: 44px !important;
+  }
+
+  html[data-ztu-enabled="true"] .poll .poll-title {
+    flex-wrap: wrap !important;
+  }
+
+  html[data-ztu-enabled="true"] .poll-form .poll-header {
+    padding: 16px !important;
+  }
+
+  html[data-ztu-enabled="true"] .question-table .table-header {
+    padding: 10px 12px !important;
+    gap: 6px !important;
+    background-color: var(--ztu-surface-subtle) !important;
+    border-bottom: 1px solid var(--ztu-border) !important;
+  }
+
+  html[data-ztu-enabled="true"] .question-table .table-header .col-auto {
+    background: var(--ztu-surface) !important;
+    border: 1px solid var(--ztu-border) !important;
+    border-radius: var(--ztu-radius-tag) !important;
+    padding: 4px 10px !important;
+  }
+
+  html[data-ztu-enabled="true"] .question-table .option-item {
+    border: 1px solid var(--ztu-border-control) !important;
+    border-radius: var(--ztu-radius-control) !important;
+  }
+
+  html[data-ztu-enabled="true"] .poll-form .poll-footer {
+    padding: 12px 14px !important;
+  }
+
+  html[data-ztu-enabled="true"] .poll-form #finishBtn {
+    width: 100% !important;
   }
 
   html[data-ztu-enabled="true"] .inp-view__header {

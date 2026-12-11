@@ -229,6 +229,23 @@ html[data-ztu-enabled="true"] .site-content {
   transition: transform var(--ztu-dur-fast) ease;
 }
 
+.ztu-rail-link__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--ztu-radius-tag);
+  background: var(--ztu-orange);
+  color: #141D2E;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
+}
+
 .ztu-rail-link--services[aria-expanded="true"] .ztu-rail-link__chevron {
   transform: rotate(180deg);
 }
@@ -306,11 +323,40 @@ html[data-ztu-enabled="true"] .site-content {
   min-width: 0;
 }
 
+.ztu-service__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
 .ztu-service__name {
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.25;
   color: var(--ztu-ink);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ztu-service__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--ztu-radius-tag);
+  background: var(--ztu-orange-soft);
+  color: var(--ztu-orange-ink);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
 }
 
 .ztu-service__hint {
@@ -1295,6 +1341,16 @@ html[data-ztu-enabled="true"] .centered-message h2 {
 
   .ztu-rail-link--services .ztu-rail-link__chevron {
     display: none;
+  }
+
+  .ztu-rail-link__badge {
+    position: absolute;
+    top: 4px;
+    right: 2px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 0.625rem;
   }
 
   .ztu-rail-search {

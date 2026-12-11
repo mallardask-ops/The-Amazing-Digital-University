@@ -106,7 +106,22 @@
     else location.assign(path);
   };
 
-  const buildRailLink = ({ cat, href, label, icon, priority }) => {
+  const sumCategoryBadges = (cat, entries) => {
+    const paths = CATEGORY_TABS[cat] || [];
+    let total = 0;
+    let fallback = '';
+    for (const path of paths) {
+      const raw = entries.get(path)?.badge || '';
+      if (!raw) continue;
+      const n = parseInt(raw, 10);
+      if (Number.isFinite(n) && String(n) === raw) total += n;
+      else if (!fallback) fallback = raw;
+    }
+    if (total > 0) return String(total);
+    return fallback;
+  };
+
+  const buildRailLink = ({ cat, href, label, icon, priority, badge }) => {
     const link = makeElement('a', 'ztu-rail-link');
     link.href = href;
     link.dataset.cat = cat;
@@ -114,6 +129,7 @@
     const iconBox = makeElement('span', 'ztu-rail-link__icon');
     iconBox.innerHTML = icon;
     link.append(iconBox, makeElement('span', 'ztu-rail-link__label', label));
+    if (badge) link.appendChild(makeElement('span', 'ztu-rail-link__badge', badge));
     return link;
   };
 
@@ -126,11 +142,18 @@
     trigger.setAttribute('aria-haspopup', 'menu');
     trigger.setAttribute('aria-expanded', 'false');
     trigger.setAttribute('aria-controls', 'ztu-services-pop');
+    const totalBadge = sumCategoryBadges('services', entries);
     trigger.innerHTML = `
       <span class="ztu-rail-link__icon">${icons.ui.grid}</span>
       <span class="ztu-rail-link__label">Інше</span>
       <span class="ztu-rail-link__chevron">${icons.ui.chevron}</span>
     `;
+    if (totalBadge) {
+      trigger.insertBefore(
+        makeElement('span', 'ztu-rail-link__badge', totalBadge),
+        trigger.querySelector('.ztu-rail-link__chevron')
+      );
+    }
 
     const pop = makeElement('div', 'ztu-services-pop');
     pop.id = 'ztu-services-pop';
@@ -144,13 +167,15 @@
       item.href = entries.get(path)?.href || path;
       item.dataset.path = path;
       item.setAttribute('role', 'menuitem');
-      item.innerHTML = `
-        <span class="ztu-service__icon">${icons.forRoute(path)}</span>
-        <span class="ztu-service__text">
-          <span class="ztu-service__name">${meta.title}</span>
-          <span class="ztu-service__hint">${meta.hint || ''}</span>
-        </span>
-      `;
+      const iconSpan = makeElement('span', 'ztu-service__icon');
+      iconSpan.innerHTML = icons.forRoute(path);
+      const textWrap = makeElement('span', 'ztu-service__text');
+      const headRow = makeElement('span', 'ztu-service__head');
+      headRow.appendChild(makeElement('span', 'ztu-service__name', meta.title));
+      const badge = entries.get(path)?.badge;
+      if (badge) headRow.appendChild(makeElement('span', 'ztu-service__badge', badge));
+      textWrap.append(headRow, makeElement('span', 'ztu-service__hint', meta.hint || ''));
+      item.append(iconSpan, textWrap);
       pop.appendChild(item);
     });
 
@@ -535,7 +560,8 @@
         href: entries.get(category.href)?.href || category.href,
         label: category.label,
         icon: icons.ui[category.icon],
-        priority: Boolean(category.priority)
+        priority: Boolean(category.priority),
+        badge: sumCategoryBadges(key, entries)
       }));
     });
     const services = buildServicesMenu(entries, icons);
@@ -659,6 +685,23 @@
     updateThemeButtons();
   };
 
+  // Global site notices (emergency alerts, poll reminder) stay anchored at the very
+  // top of .site-content, so an injected page heading sits right below them, just like
+  // native page headings do on every other route.
+  const placeAfterTopBanners = (siteContent, header) => {
+    let anchor = null;
+    for (const child of [...siteContent.children]) {
+      if (child === header) continue;
+      if (child.matches('[role="alert"], .poll-notice-banner')) {
+        anchor = child;
+      } else {
+        break;
+      }
+    }
+    if (anchor) anchor.after(header);
+    else if (siteContent.firstElementChild !== header) siteContent.prepend(header);
+  };
+
   const injectPageHeader = (routeInfo, { pending = false } = {}) => {
     if (!shellRefs || !routeInfo.injectHeader) return;
     const { siteContent } = shellRefs;
@@ -678,7 +721,7 @@
         ${routeInfo.subtitle ? `<p class="ztu-page-subtitle">${routeInfo.subtitle}</p>` : ''}
       </div>
     `;
-    siteContent.prepend(header);
+    placeAfterTopBanners(siteContent, header);
   };
 
   // The shell is built before the page content is parsed, so the injected heading is
@@ -690,8 +733,12 @@
     const ownHeading = [...shellRefs.siteContent.querySelectorAll('h1, h2, h3')].find(
       (h) => !h.closest('.ztu-injected-head, .modal, .teacher-modal')
     );
-    if (ownHeading) injected.remove();
-    else injected.removeAttribute('data-ztu-head-pending');
+    if (ownHeading) {
+      injected.remove();
+    } else {
+      placeAfterTopBanners(shellRefs.siteContent, injected);
+      injected.removeAttribute('data-ztu-head-pending');
+    }
   };
 
   // The sub-rail scrolls horizontally on narrow screens: keep the open tab visible
@@ -2046,13 +2093,177 @@
     new MutationObserver(sync).observe(overlay, { attributes: true, attributeFilter: ['style'] });
   };
 
+  const pluralizeUk = (n, one, few, many) => {
+    const abs = Math.abs(n) % 100;
+    const last = abs % 10;
+    if (abs >= 11 && abs <= 19) return many;
+    if (last === 1) return one;
+    if (last >= 2 && last <= 4) return few;
+    return many;
+  };
+
+  // Poll list (/student/poll): university-wide surveys list hundreds of academic
+  // groups inline, pushing dates and the action button off screen. Keep the
+  // student's own group visible and fold the rest behind an accessible toggle.
+  const enhancePollPage = () => {
+    const poll = document.querySelector('.poll');
+    if (!poll) return;
+    const ownGroup = (
+      document.querySelector('#educationSelectButton .group-name')?.textContent || ''
+    ).replace(/\s+/g, ' ').trim();
+
+    poll.querySelectorAll('.poll-card .poll-meta > span').forEach((span) => {
+      if (span.dataset.ztuGroupsFolded === 'true') return;
+      const icon = span.querySelector('i');
+      const isGroupList = Boolean(icon?.className.includes('fa-user-group'));
+      const rawText = span.textContent.replace(/\s+/g, ' ').trim();
+      const groups = rawText.split(',').map((s) => s.trim()).filter(Boolean);
+      if (!isGroupList && groups.length <= 8) return;
+      if (groups.length <= 6) return;
+
+      span.dataset.ztuGroupsFolded = 'true';
+      span.classList.add('ztu-poll-groups');
+
+      const hasOwn = ownGroup && groups.includes(ownGroup);
+      const shownCount = hasOwn ? 1 : 3;
+      const restCount = groups.length - shownCount;
+      const restLabel = `та ще ${restCount} ${pluralizeUk(restCount, 'група', 'групи', 'груп')}`;
+
+      span.textContent = '';
+      if (icon) span.appendChild(icon);
+
+      if (hasOwn) {
+        span.appendChild(makeElement('span', 'ztu-poll-groups__own', ownGroup));
+      } else {
+        span.appendChild(document.createTextNode(groups.slice(0, shownCount).join(', ')));
+      }
+
+      const toggle = makeElement('button', 'ztu-poll-groups__toggle', restLabel);
+      toggle.type = 'button';
+      toggle.setAttribute('aria-expanded', 'false');
+
+      const panel = makeElement('div', 'ztu-poll-groups__panel', groups.join(', '));
+      panel.hidden = true;
+
+      toggle.addEventListener('click', () => {
+        const open = panel.hidden;
+        panel.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.textContent = open ? 'Сховати групи' : restLabel;
+      });
+
+      span.append(toggle, panel);
+    });
+
+    poll.querySelectorAll('.poll-card').forEach((card) => {
+      if (card.querySelector(':scope > .ztu-poll-card__footer')) return;
+      const dates = card.querySelector(':scope > .poll-dates');
+      const action = card.querySelector(':scope > a.btn, :scope > button.btn');
+      if (!dates || !action) return;
+      const footer = makeElement('div', 'ztu-poll-card__footer');
+      dates.before(footer);
+      footer.append(dates, action);
+    });
+  };
+
+  // Dismissible floating toasts for global site banners (remote-lessons alert,
+  // poll reminder). Dismissed notices are stored by content signature so a new
+  // announcement or poll appears automatically while dismissed ones stay closed.
+  const DISMISSED_NOTICES_KEY = 'ztu_dismissed_site_notices';
+
+  const readDismissedNotices = () => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(DISMISSED_NOTICES_KEY) || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const rememberDismissedNotice = (sig) => {
+    try {
+      const list = readDismissedNotices().filter((k) => k !== sig);
+      list.push(sig);
+      localStorage.setItem(DISMISSED_NOTICES_KEY, JSON.stringify(list.slice(-24)));
+    } catch {}
+  };
+
+  const noticeSignature = (el) => {
+    const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    const hrefs = [...el.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')).join('|');
+    return `${el.className.split(/\s+/).filter(Boolean).sort().join('.')}|${hrefs}|${text}`.slice(0, 320);
+  };
+
+  const enhanceSiteNotices = () => {
+    const siteContent = document.querySelector('.site-content');
+    if (!siteContent) return;
+    const banners = [...siteContent.children].filter((el) =>
+      el.matches('div[role="alert"][class*="remote-lessons"], div[role="alert"]:not(.alert), .poll-notice-banner')
+    );
+    if (!banners.length) return;
+
+    const dismissed = new Set(readDismissedNotices());
+    let stack = document.getElementById('ztu-notice-stack');
+
+    banners.forEach((banner) => {
+      if (banner.dataset.ztuNoticeHandled === 'true') return;
+      banner.dataset.ztuNoticeHandled = 'true';
+      const sig = noticeSignature(banner);
+
+      if (dismissed.has(sig)) {
+        banner.remove();
+        return;
+      }
+
+      if (!stack) {
+        stack = document.createElement('div');
+        stack.id = 'ztu-notice-stack';
+        stack.className = 'ztu-notice-stack';
+        stack.setAttribute('aria-label', 'Повідомлення кабінету');
+        document.body.appendChild(stack);
+      }
+
+      // Soft navigation can fetch a page carrying the same global banner again
+      if ([...stack.children].some((t) => t.dataset.ztuNoticeSig === sig)) {
+        banner.remove();
+        return;
+      }
+
+      const isWarning = banner.classList.contains('poll-notice-banner') || banner.classList.contains('alert-warning');
+      const toast = document.createElement('div');
+      toast.className = `ztu-notice-toast ${isWarning ? 'ztu-notice-toast--warning' : 'ztu-notice-toast--danger'}`;
+      toast.dataset.ztuNoticeSig = sig;
+
+      const closeBtn = makeElement('button', 'ztu-notice-toast__close', '×');
+      closeBtn.type = 'button';
+      closeBtn.setAttribute('aria-label', 'Закрити повідомлення');
+      closeBtn.title = 'Закрити';
+      closeBtn.addEventListener('click', () => {
+        rememberDismissedNotice(sig);
+        toast.classList.add('is-leaving');
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        const finish = () => {
+          toast.remove();
+          if (stack && !stack.children.length) stack.remove();
+        };
+        if (reduced) finish();
+        else setTimeout(finish, 160);
+      });
+
+      toast.append(banner, closeBtn);
+      stack.appendChild(toast);
+    });
+  };
+
   // Every page enhancer is idempotent (guarded by a data flag on its root element)
   const enhancePages = () => {
+    enhanceSiteNotices();
     enhanceSchedulePage();
     enhanceElectivePage();
     enhanceFeePage();
     enhanceIndividualPlanPage();
     enhanceSessionPage();
+    enhancePollPage();
     enhanceLoginPage();
     enhanceChangePasswordPage();
   };
